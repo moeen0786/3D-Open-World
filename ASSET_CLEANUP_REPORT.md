@@ -1,0 +1,380 @@
+# OpenWorldUI asset cleanup report
+
+Comparison: `43638384301079506c877542fde5443031eb1523` → `65de0234511edcc177553fab437038ee2c25ef8f`
+
+The following asset files were removed from `app/src/main/assets/` because they were not referenced by the current scene loader or were raw source/archive downloads. Required runtime GLB models, the referenced PBR maps, the city landmark GLB, and the single selected HDRI were retained.
+
+- Removed files: **363**
+- Removed bytes: **151613048.00 MB**
+- Current asset files: **47**
+- Current asset directory: approximately **24025596.00 MB**
+
+## Exact removed paths
+
+- `app/src/main/assets/environment/hdris/kloppenheim_02_puresky_2k.hdr` — 5.31 MB
+- `app/src/main/assets/environment/hdris/kloppenheim_06_puresky_2k.hdr` — 4.23 MB
+- `app/src/main/assets/environment/hdris/urban_alley_01_2k.hdr` — 6.44 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-block.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-corner-bottom.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-corner-top.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-corner-window-middle.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-corner-window-narrow.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-corner-window-sill.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-corner-window-top-round.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-corner-window-top-square.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-corner-window.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-corner.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-door-window-narrow.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-door-window.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-door.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-edges-door.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-sample-house-a.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-sample-house-b.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-sample-house-c.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-sample-tower-a.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-sample-tower-b.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-sample-tower-c.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-sample-tower-d.glb` — 0.04 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-steps-narrow-windows-round.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-steps-narrow-windows.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-steps-narrow.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-steps-wide.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-awnings.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-balcony.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-door-window-round.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-door-window.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-large-left.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-large-middle.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-large-right.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-large.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-left-sill.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-left.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-right-sill.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-right.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-sill.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-wide-sill.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window-wide.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-window.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-windows-high-middle.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-windows-high-top-round.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-windows-high-top-square.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-windows-round.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-windows-sills-round.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-windows-sills.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/building-windows.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/detail-ac-a.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/detail-ac-b.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/door-brown-glass.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/door-brown-window.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/door-brown.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/door-white-glass.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/door-white-window.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/door-white.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-awning-a.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-awning-b.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-awning-c.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-border-center-corner.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-border-center.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-border-corner-slanted-passage.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-border-corner-slanted.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-border-corner.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-border-end.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-border-side.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-border-straight.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-center.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-corner-high.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-corner.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-detail-a.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-detail-b.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-detail-c.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-detail-d.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-flat-top.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-gable-corner.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-gable-end.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-gable.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-slanted-corner-a.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-slanted-corner-b.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-slanted-corner-c.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-slanted-corner-inner.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-slanted-detail.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-slanted-flat.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-slanted-window.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/roof-slanted.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/Textures/colormap.png` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-brown-detailed.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-brown-large.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-brown-narrow.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-brown-round-low.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-brown-round-middle.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-brown-round-narrow.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-brown-round-top.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-brown-round-wide.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-brown-tall.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-brown-wide.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-brown.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-white-detailed.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-white-large.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-white-narrow.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-white-round-low.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-white-round-middle.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-white-round-narrow.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-white-round-top.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-white-round-wide.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-white-tall.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-white-wide.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-modular/window-white.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/bridge-pillar-wide.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/bridge-pillar.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/construction-barrier.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/construction-cone.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/construction-light.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/light-curved-cross.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/light-curved-double.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/light-curved.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/light-square-cross.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/light-square-double.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/light-square.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-bend-barrier.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-bend-sidewalk.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-bend-square-barrier.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-bend-square.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-bend.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-bridge.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-crossing.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-crossroad-barrier.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-crossroad-line.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-crossroad-path.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-crossroad.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-curve-barrier.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-curve-intersection-barrier.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-curve-intersection.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-curve-pavement.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-curve.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-driveway-double-barrier.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-driveway-double.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-driveway-single-barrier.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-driveway-single.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-end-barrier.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-end-round-barrier.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-end-round.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-end.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-intersection-barrier.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-intersection-line.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-intersection-path.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-roundabout-barrier.glb` — 0.06 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-roundabout.glb` — 0.10 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-side-barrier.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-side-entry-barrier.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-side-entry.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-side-exit-barrier.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-side-exit.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-side.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-slant-barrier.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-slant-curve-barrier.glb` — 0.04 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-slant-curve.glb` — 0.05 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-slant-flat-curve.glb` — 0.05 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-slant-flat-high.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-slant-flat.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-slant-high-barrier.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-slant-high.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-slant.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-split-barrier.glb` — 0.04 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-split.glb` — 0.06 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-square-barrier.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-square.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-straight-barrier-end.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-straight-barrier-half.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-straight-barrier.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-straight-half.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/road-straight.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/sign-highway-detailed.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/sign-highway-wide.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/sign-highway.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/Textures/colormap.png` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/tile-high.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/tile-low.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/tile-slant.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-roads/tile-slantHigh.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/building-type-m.glb` — 0.09 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/building-type-n.glb` — 0.13 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/building-type-o.glb` — 0.11 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/building-type-p.glb` — 0.10 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/building-type-q.glb` — 0.09 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/building-type-r.glb` — 0.08 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/building-type-s.glb` — 0.10 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/building-type-t.glb` — 0.16 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/building-type-u.glb` — 0.11 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/driveway-long.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/driveway-short.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/fence-1x2.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/fence-1x3.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/fence-1x4.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/fence-2x2.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/fence-2x3.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/fence-3x2.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/fence-3x3.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/fence-low.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/fence.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/path-long.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/path-short.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/path-stones-long.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/path-stones-messy.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/path-stones-short.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/planter.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/kenney-suburban/Textures/colormap.png` — 0.01 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Bush with Flowers.glb` — 0.77 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Bush.glb` — 0.16 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Clover-u5SOgBFiut.glb` — 0.67 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Clover.glb` — 0.66 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Dead Tree-CD4edbPSGm.glb` — 2.48 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Dead Tree-Mcd2zYqyww.glb` — 2.50 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Dead Tree-MlmK5488ou.glb` — 2.49 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Dead Tree-n8FhMgMldD.glb` — 2.48 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Dead Tree.glb` — 2.48 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Fern.glb` — 0.66 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Flower Group-LqTljN6Wg2.glb` — 1.22 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Flower Group.glb` — 1.18 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Flower Petal-eVE0j49ux9.glb` — 0.51 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Flower Petal-LqvxG9OBOU.glb` — 0.51 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Flower Petal-niuBUEJdvM.glb` — 0.51 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Flower Petal-tzG4JcqYWs.glb` — 0.51 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Flower Petal.glb` — 0.51 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Flower Single-GvfHo0roi3.glb` — 1.18 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Flower Single.glb` — 1.17 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Grass Wispy-Msr9zx66VU.glb` — 0.09 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Grass Wispy.glb` — 0.10 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Grass.glb` — 0.08 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Mushroom Laetiporus.glb` — 1.20 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Mushroom.glb` — 1.15 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pebble Round-icVsN3lmVy.glb` — 0.78 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pebble Round-kAMfq1uJUY.glb` — 0.78 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pebble Round-KYtJ6JNXh2.glb` — 0.78 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pebble Round-nMf8LHOsbM.glb` — 0.78 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pebble Round.glb` — 0.78 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pebble Square-2YtLzwgsWp.glb` — 0.78 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pebble Square-6juX57sLHe.glb` — 0.78 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pebble Square-l5XiYQj1oD.glb` — 0.78 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pebble Square-Mm4RMgwNO8.glb` — 0.78 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pebble Square-s71L3q1nXN.glb` — 0.78 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pebble Square.glb` — 0.78 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pine-699sFuLCN2.glb` — 2.16 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pine-79gmlLnweB.glb` — 2.12 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pine-rfnxJv0Rqa.glb` — 2.12 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pine-Zt62gceKXZ.glb` — 2.12 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Pine.glb` — 2.05 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Plant Big-MbhbP7JrTI.glb` — 0.67 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Plant Big.glb` — 0.65 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Plant-xH5gNlQxAZ.glb` — 0.65 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Plant.glb` — 0.65 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Rock Medium-JQxF95498B.glb` — 1.02 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Rock Medium-s1OJ3bBzqc.glb` — 1.02 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Rock Medium.glb` — 1.01 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Rock Path Round Small-GMttpOEFKT.glb` — 0.84 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Rock Path Round Small-yHEdadj5I0.glb` — 0.84 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Rock Path Round Small.glb` — 0.84 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Rock Path Round Thin.glb` — 0.92 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Rock Path Round Wide.glb` — 1.00 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Rock Path Square Smal-cI9XBpVijV.glb` — 0.82 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Rock Path Square Smal-w4TKZMjjcw.glb` — 0.81 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Rock Path Square Smal.glb` — 0.81 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Rock Path Square Thin.glb` — 0.89 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Rock Path Square Wide.glb` — 0.92 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Tall Grass.glb` — 0.08 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Tree-aVOxaHRPWe.glb` — 2.37 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Tree-QVOop92WmG.glb` — 2.32 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Tree-qZtx0AHhcy.glb` — 2.42 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Tree-t9KbsfYdXz.glb` — 2.27 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Tree.glb` — 2.27 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Twisted Tree-7PDBpElkQr.glb` — 2.93 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Twisted Tree-8oraKn9m0x.glb` — 2.95 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Twisted Tree-9aWlx82xUf.glb` — 2.91 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Twisted Tree-GVTsMmuzv7.glb` — 2.89 MB
+- `app/src/main/assets/models/free-assets/vegetation/polypizza-stylized-nature-gltf/Twisted Tree.glb` — 2.97 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-ambulance.glb` — 0.22 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-box.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-cone-flat.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-cone.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-debris-bolt.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-debris-bumper.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-debris-door-window.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-debris-door.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-debris-drivetrain-axle.glb` — 0.02 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-debris-drivetrain.glb` — 0.04 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-debris-nut.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-debris-plate-a.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-debris-plate-b.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-debris-plate-small-a.glb` — 0.00 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-debris-plate-small-b.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-debris-spoiler-a.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-debris-spoiler-b.glb` — 0.01 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-debris-tire.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-delivery-flat.glb` — 0.20 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-firetruck.glb` — 0.22 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-garbage-truck.glb` — 0.26 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-kart-oobi.glb` — 0.24 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-kart-oodi.glb` — 0.22 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-kart-ooli.glb` — 0.22 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-kart-oopi.glb` — 0.23 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-kart-oozi.glb` — 0.23 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-police.glb` — 0.19 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-race-future.glb` — 0.17 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-race.glb` — 0.16 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-sedan-sports.glb` — 0.17 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-suv-luxury.glb` — 0.17 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-tractor-police.glb` — 0.19 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-tractor-shovel.glb` — 0.21 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-tractor.glb` — 0.17 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-truck-flat.glb` — 0.20 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-truck.glb` — 0.17 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-van.glb` — 0.17 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-wheel-dark.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-wheel-default.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-wheel-racing.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-wheel-tractor-back.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-wheel-tractor-dark-back.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-wheel-tractor-dark-front.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-wheel-tractor-front.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/vehicles/k-car-wheel-truck.glb` — 0.03 MB
+- `app/src/main/assets/models/free-assets/vehicles/q-cars-cop.glb` — 0.18 MB
+- `app/src/main/assets/models/free-assets/vehicles/q-cars-normalcar2.glb` — 0.18 MB
+- `app/src/main/assets/models/free-assets/vehicles/q-cars-sportscar2.glb` — 0.18 MB
+- `app/src/main/assets/models/free-assets/vehicles/q-cars-taxi.glb` — 0.18 MB
+- `app/src/main/assets/textures/Facade001.zip` — 2.76 MB
+- `app/src/main/assets/textures/Facade001/Facade001_1K-JPG_Displacement.jpg` — 0.10 MB
+- `app/src/main/assets/textures/Facade001/Facade001_1K-JPG_Metalness.jpg` — 0.10 MB
+- `app/src/main/assets/textures/Facade001/Facade001_1K-JPG_NormalDX.jpg` — 0.25 MB
+- `app/src/main/assets/textures/Facade001/Facade001_1K-JPG.blend` — 1.06 MB
+- `app/src/main/assets/textures/Facade001/Facade001_1K-JPG.mtlx` — 0.00 MB
+- `app/src/main/assets/textures/Facade001/Facade001_1K-JPG.tres` — 0.00 MB
+- `app/src/main/assets/textures/Facade001/Facade001_1K-JPG.usdc` — 0.00 MB
+- `app/src/main/assets/textures/Facade001/Facade001.png` — 0.23 MB
+- `app/src/main/assets/textures/Ground069.zip` — 8.89 MB
+- `app/src/main/assets/textures/Ground069/Ground069_1K-JPG_AmbientOcclusion.jpg` — 0.67 MB
+- `app/src/main/assets/textures/Ground069/Ground069_1K-JPG_Displacement.jpg` — 0.53 MB
+- `app/src/main/assets/textures/Ground069/Ground069_1K-JPG_NormalDX.jpg` — 1.96 MB
+- `app/src/main/assets/textures/Ground069/Ground069_1K-JPG.blend` — 1.06 MB
+- `app/src/main/assets/textures/Ground069/Ground069_1K-JPG.mtlx` — 0.00 MB
+- `app/src/main/assets/textures/Ground069/Ground069_1K-JPG.tres` — 0.00 MB
+- `app/src/main/assets/textures/Ground069/Ground069_1K-JPG.usdc` — 0.00 MB
+- `app/src/main/assets/textures/Ground069/Ground069.png` — 0.43 MB
+- `app/src/main/assets/textures/PavingStones069.zip` — 4.41 MB
+- `app/src/main/assets/textures/PavingStones069/PavingStones069_1K-JPG_AmbientOcclusion.jpg` — 0.22 MB
+- `app/src/main/assets/textures/PavingStones069/PavingStones069_1K-JPG_Displacement.jpg` — 0.17 MB
+- `app/src/main/assets/textures/PavingStones069/PavingStones069_1K-JPG_NormalDX.jpg` — 0.85 MB
+- `app/src/main/assets/textures/PavingStones069/PavingStones069_1K-JPG.blend` — 1.06 MB
+- `app/src/main/assets/textures/PavingStones069/PavingStones069_1K-JPG.mtlx` — 0.00 MB
+- `app/src/main/assets/textures/PavingStones069/PavingStones069_1K-JPG.tres` — 0.00 MB
+- `app/src/main/assets/textures/PavingStones069/PavingStones069_1K-JPG.usdc` — 0.00 MB
+- `app/src/main/assets/textures/PavingStones069/PavingStones069.png` — 0.37 MB
+- `app/src/main/assets/textures/Road001.zip` — 6.67 MB
+- `app/src/main/assets/textures/Road001/Road001_1K-JPG_Displacement.jpg` — 0.54 MB
+- `app/src/main/assets/textures/Road001/Road001_1K-JPG_NormalDX.jpg` — 1.70 MB
+- `app/src/main/assets/textures/Road001/Road001_1K-JPG.blend` — 1.05 MB
+- `app/src/main/assets/textures/Road001/Road001_1K-JPG.mtlx` — 0.00 MB
+- `app/src/main/assets/textures/Road001/Road001_1K-JPG.tres` — 0.00 MB
+- `app/src/main/assets/textures/Road001/Road001_1K-JPG.usdc` — 0.00 MB
+- `app/src/main/assets/textures/Road001/Road001.png` — 0.22 MB
+
+## Retained runtime assets
+
+All currently referenced assets were checked against the Git tree; no missing referenced paths were found in the audit for the current `index.html` loader.
