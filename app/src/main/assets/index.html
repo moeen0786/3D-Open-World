@@ -37,6 +37,7 @@
  <div id="toast"></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (function(){
 'use strict';
@@ -59,7 +60,11 @@ function heightAt(x,z){var edge=Math.max(Math.abs(x),Math.abs(z));var city= Math
 var terrainGeo=new THREE.PlaneGeometry(6200,6200,220,220);terrainGeo.rotateX(-Math.PI/2);var pos=terrainGeo.attributes.position;
 for(var i=0;i<pos.count;i++){var x=pos.getX(i),z=pos.getZ(i);pos.setY(i,heightAt(x,z))}
 terrainGeo.computeVertexNormals();
-var groundMat=new THREE.MeshStandardMaterial({color:0x688b55,roughness:1,metalness:0});
+var groundMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});
+var grassCanvas=document.createElement('canvas');grassCanvas.width=512;grassCanvas.height=512;
+var grassCtx=grassCanvas.getContext('2d');grassCtx.fillStyle='#667f49';grassCtx.fillRect(0,0,512,512);
+for(var gi=0;gi<18000;gi++){var gx=seeded(gi+700)*512,gy=seeded(gi+1700)*512,gv=65+Math.floor(seeded(gi+2700)*75);grassCtx.fillStyle='rgba('+Math.floor(gv*.78)+','+gv+','+Math.floor(gv*.58)+',0.24)';grassCtx.fillRect(gx,gy,1+seeded(gi+3700)*3,1+seeded(gi+4700)*3)}
+var grassTexture=new THREE.CanvasTexture(grassCanvas);grassTexture.wrapS=THREE.RepeatWrapping;grassTexture.wrapT=THREE.RepeatWrapping;grassTexture.repeat.set(32,32);grassTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());groundMat.map=grassTexture;groundMat.needsUpdate=true;
 var terrain=new THREE.Mesh(terrainGeo,groundMat);terrain.receiveShadow=true;scene.add(terrain);
 var ocean=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),new THREE.MeshStandardMaterial({color:0x286f91,roughness:.23,metalness:.12,transparent:true,opacity:.94}));ocean.rotation.x=-Math.PI/2;ocean.position.y=-8;scene.add(ocean);
 var water2=new THREE.Mesh(new THREE.PlaneGeometry(1800,520),new THREE.MeshStandardMaterial({color:0x398eaa,roughness:.18,metalness:.1}));water2.rotation.x=-Math.PI/2;water2.position.set(1600,-4,1100);scene.add(water2);
@@ -90,6 +95,31 @@ for(var gx=-3;gx<=3;gx++)for(var gz=-3;gz<=3;gz++){
 }
 for(var cx=-1;cx<=1;cx++)for(var cz=-1;cz<=1;cz++){for(var n=0;n<4;n++){var x=cx*150+(n%2)*65-32,z=cz*150+Math.floor(n/2)*68-34;addBuilding(x,z,42,38,2+Math.floor(seeded(n+cx*17+cz*31)*2),'House','Residential Home '+(n+1))}}
 for(var s=0;s<18;s++){var x=-650+s*75,z=-90+(s%3)*55;addBuilding(x,z,55,48,8+Math.floor(seeded(s)*32),s%4===0?'Car Showroom':'Skyscraper',s%4===0?'Premium Auto Showroom':'Central Tower '+(s+1))}
+// Load the supplied textured GLB and use real geometry for selected city landmarks.
+var importedBuildingCount=0;
+if(THREE.GLTFLoader){
+ var cityAssetLoader=new THREE.GLTFLoader();
+ cityAssetLoader.load('models/realistic-city-building.glb',function(gltf){
+  var sourceBuilding=gltf.scene;sourceBuilding.updateMatrixWorld(true);
+  var sourceBounds=new THREE.Box3().setFromObject(sourceBuilding);
+  var sourceSize=sourceBounds.getSize(new THREE.Vector3());
+  var sourceCenter=sourceBounds.getCenter(new THREE.Vector3());
+  if(sourceSize.x>0&&sourceSize.y>0&&sourceSize.z>0){
+   sourceBuilding.position.sub(sourceCenter);
+   var chosen=buildings.slice(0,24);
+   chosen.forEach(function(b,index){
+    var target=new THREE.Group();target.position.set(b.x,heightAt(b.x,b.z)+(b.h*.48),b.z);
+    var model=sourceBuilding.clone(true);
+    var fit=Math.min((b.w*.94)/sourceSize.x,(b.h*.94)/sourceSize.y,(b.d*.94)/sourceSize.z);
+    model.scale.setScalar(fit);
+    model.rotation.y=(index%4)*Math.PI/2;
+    model.traverse(function(node){if(node.isMesh){node.castShadow=false;node.receiveShadow=true;node.frustumCulled=true}});
+    target.add(model);scene.add(target);b.group.visible=false;importedBuildingCount++;
+   });
+   toast('Real textured GLB buildings loaded: '+importedBuildingCount);
+  }else{toast('Building asset has invalid dimensions; procedural city retained')}
+ },undefined,function(error){console.error('GLB load failed',error);toast('Building model could not load; procedural city retained')});
+}else{toast('GLTFLoader unavailable; procedural city retained')}
 var treeMat=mat(0x315c38),leafMat=mat(0x477b43),trunkMat=mat(0x57402a);
 function tree(x,z,scale){var y=heightAt(x,z);box(.9*scale,5*scale,.9*scale,trunkMat,x,y+2.5*scale,z);var crown=new THREE.Mesh(new THREE.IcosahedronGeometry(3.3*scale,1),leafMat);crown.position.set(x,y+6*scale,z);scene.add(crown)}
 for(var t=0;t<1050;t++){var tx=(seeded(t+200)*2-1)*2850,tz=(seeded(t+900)*2-1)*2850;if(Math.abs(tx)<980&&Math.abs(tz)<980)continue;if(Math.abs(tx)>1850||Math.abs(tz)>1850||seeded(t+88)>.56)tree(tx,tz,.65+seeded(t+55)*1.1)}
