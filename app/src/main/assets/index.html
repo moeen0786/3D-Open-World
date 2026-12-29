@@ -92,14 +92,14 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 .group {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 .top-btn {
   display: inline-flex;
@@ -213,7 +213,18 @@ html, body {
   background: linear-gradient(135deg, #ffd166, #e08e1b);
   box-shadow: 0 0 22px rgba(245, 176, 65, 0.35);
 }
-.p-btn:active, .top-btn:active, .map-circle:active { transform: scale(0.95); }
+ .p-btn:active, .top-btn:active, .map-circle:active, .settings-circle:active { transform: scale(0.95); }
+.settings-circle {
+  width: 48px; height: 48px; flex: 0 0 48px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1px solid rgba(0,229,255,.55);
+  color: #dffaff; cursor: pointer;
+  background: radial-gradient(circle at 35% 25%,rgba(0,229,255,.3),rgba(8,16,32,.96) 72%);
+  box-shadow: 0 0 18px rgba(0,229,255,.2), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.settings-circle svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.top-bar { min-height: 56px; flex-wrap: nowrap; }
+.top-bar > .group { gap: 8px; }
 .draggable.drag-on { outline: 2px dashed var(--gold); cursor: grab; }
 
 /* Partial Drawer & Modal */
@@ -301,14 +312,9 @@ html, body {
   <div class="top-bar">
     <div class="group">
       <button class="map-circle draggable" data-k="map" title="Map" onclick="toggleMap(true)"></button>
-      <button class="top-btn" onclick="toggleDrawer()">⚙ CONTROLS</button>
+      <button class="settings-circle" onclick="toggleDrawer()" title="HUD Settings" aria-label="HUD Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M19.4 13.5a7.8 7.8 0 0 0 0-3l1.2-1-1.2-2.1-1.5.4a7.8 7.8 0 0 0-2.5-1.4L15.1 5h-2.4l-.4 1.4a7.8 7.8 0 0 0-2.5 1.4l-1.5-.4-1.2 2.1 1.2 1a7.8 7.8 0 0 0 0 3l-1.2 1 1.2 2.1 1.5-.4a7.8 7.8 0 0 0 2.5 1.4l.4 1.4h2.4l.4-1.4a7.8 7.8 0 0 0 2.5-1.4l1.5.4 1.2-2.1z"/></svg></button>
     </div>
-    <div class="group">
-      <button class="top-btn active-mode" class="top-btn draggable" data-k="mode0" data-m="ON_FOOT" onclick="setState('ON_FOOT')">🚶 FOOT</button>
-      <button class="top-btn" class="top-btn draggable" data-k="mode1" data-m="IN_VEHICLE" onclick="setState('IN_VEHICLE')">🚗 CAR</button>
-      <button class="top-btn" class="top-btn draggable" data-k="mode2" data-m="COMBAT" onclick="setState('COMBAT')">⚔ FIGHT</button>
-      <button class="top-btn" class="top-btn draggable" data-k="mode3" data-m="INTERACT" onclick="setState('INTERACT')">✦ USE</button>
-    </div>
+
   </div>
 
   <div class="bottom-bar">
@@ -373,14 +379,33 @@ function go(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $(id).classList.add('active');
 }
-function setState(state) {
-  document.querySelectorAll('.top-btn[data-m]').forEach(b => b.classList.toggle('active-mode', b.dataset.m === state));
+let currentContext = 'ON_FOOT';
+function setState(state, activeActions = []) {
+  currentContext = state;
+  const active = new Set(activeActions);
   document.querySelectorAll('.p-btn').forEach(btn => {
     const modes = (btn.dataset.modes || '').split(',');
-    btn.classList.toggle('visible', modes.includes(state));
+    const action = (btn.getAttribute('onclick') || '').match(/fire\('([^']+)'\)/)?.[1];
+    btn.classList.toggle('visible', modes.includes(state) && active.has(action));
   });
-  toast(state);
 }
+function setOpenWorldContext(mode, activeActions = []) {
+  if (!['ON_FOOT','IN_VEHICLE','COMBAT','INTERACT'].includes(mode)) return;
+  setState(mode, Array.isArray(activeActions) ? activeActions : []);
+}
+window.setOpenWorldContext = setOpenWorldContext;
+window.addEventListener('openworld:contextchange', e => {
+  const d = e.detail || {};
+  setOpenWorldContext(d.mode, d.activeActions || []);
+});
+window.addEventListener('openworld:vehicle-proximity', e => {
+  const d = e.detail || {};
+  if (d.nearby) {
+    setOpenWorldContext(d.inVehicle ? 'IN_VEHICLE' : 'ON_FOOT', d.inVehicle ? ['DRIVE','ACTION'] : ['DRIVE']);
+  } else {
+    setOpenWorldContext('ON_FOOT', []);
+  }
+});
 function fire(name) { if (!dragMode) toast(name); }
 function toggleMap(open) { $('mapModal').classList.toggle('open', open); }
 function toggleDrawer() { $('drawer').classList.toggle('open'); }
@@ -443,7 +468,7 @@ const timer = setInterval(() => {
 
 setScale(localStorage.getItem('hud_scale') || '1');
 initDrag();
-setState('ON_FOOT');
+setState('ON_FOOT', []);
 </script>
 </body>
 </html>
