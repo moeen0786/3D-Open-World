@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>OpenWorld UI</title>
+<style>
+:root{--bg:#080d17;--panel:rgba(13,22,38,.72);--line:rgba(148,163,184,.24);--cyan:#00e5ff;--gold:#f5b041;--txt:#f1f5f9;--mut:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at 50% 0%,#182b49,#060911 72%);color:var(--txt);width:100vw;height:100vh;overflow:hidden}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;justify-content:space-between;padding:14px 20px;background:linear-gradient(180deg,rgba(8,13,23,.55),rgba(6,9,17,.88))}
+.screen.active{display:flex}
+.glass{background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between}
+.pill{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.gold{color:var(--gold)}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--txt);border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:scale(.97)}
+.btn-cyan{background:linear-gradient(90deg,#00b4d8,#00e5ff);color:#041018;border:none;box-shadow:0 0 18px rgba(0,229,255,.35)}
+.btn-gold{background:linear-gradient(90deg,#d98a1c,#f5b041);color:#170e02;border:none;box-shadow:0 0 16px rgba(245,176,65,.3)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(2,6,23,.92);border:1px solid var(--cyan);color:var(--txt);padding:8px 16px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.toast.show{opacity:1}
+
+/* 01 MAIN MENU */
+.menu-bg{background:radial-gradient(circle at 65% 45%,rgba(0,229,255,.16),transparent 45%),linear-gradient(120deg,#0b1526 20%,#11223a 60%,#070b14)}
+.menu-main{display:grid;grid-template-columns:230px 1fr 270px;gap:16px;align-items:center;flex:1;margin:10px 0}
+.menu-nav{padding:12px;display:flex;flex-direction:column;gap:8px}
+.menu-nav .btn{justify-content:flex-start}
+.menu-right{display:flex;flex-direction:column;gap:10px;align-self:stretch;justify-content:center}
+.card-sm{padding:10px 12px}
+
+/* 02 HUD (NO MINIMAP / NO ENEMIES) */
+.hud-bg{background:linear-gradient(180deg,#5b7b9a 0%,#3a4f66 42%,#1e2631 43%,#11161d 100%)}
+.joy{width:116px;height:116px;border-radius:50%;background:rgba(15,23,42,.45);border:1px solid rgba(255,255,255,.28);position:relative;touch-action:none}
+.knob{width:46px;height:46px;border-radius:50%;background:rgba(0,229,255,.35);border:1.5px solid var(--cyan);position:absolute;left:35px;top:35px}
+.hud-actions{display:grid;grid-template-columns:repeat(3,64px);gap:10px;align-items:center}
+.act{width:64px;height:64px;border-radius:50%;flex-direction:column;font-size:10px;padding:4px}
+
+/* 03 SHOWROOM */
+.show-grid{display:grid;grid-template-columns:1fr 290px;gap:18px;align-items:center;flex:1;margin:8px 0}
+.swatches{display:flex;gap:8px;margin-top:12px;justify-content:center}
+.sw{width:24px;height:24px;border-radius:6px;border:2px solid rgba(255,255,255,.7);cursor:pointer}
+.bar{height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#00b4d8,#00e5ff)}
+
+/* 04 TABLET */
+.tablet{flex:1;margin-top:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.tab-btn.active{background:rgba(0,229,255,.18);border-color:var(--cyan);color:var(--cyan)}
+.tab-grid{display:grid;grid-template-columns:1fr 230px;gap:14px;flex:1;min-height:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.item{padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.thumb{height:76px;border-radius:10px;background:radial-gradient(circle at 50% 60%,rgba(0,229,255,.22),rgba(15,23,42,.9));display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<!-- 01. MAIN MENU -->
+<section id="menu" class="screen menu-bg active">
+  <div class="between">
+    <div class="glass pill row"><span>LVL 14</span><span style="color:var(--mut)">MUHAMMAD</span></div>
+    <div class="row">
+      <div class="glass pill gold" id="cashMenu">$250,000</div>
+      <button class="btn pill" onclick="go('hud')">HUD</button>
+    </div>
+  </div>
+  <div class="menu-main">
+    <div class="glass menu-nav">
+      <button class="btn btn-cyan" onclick="go('hud')">▶ PLAY</button>
+      <button class="btn" onclick="go('showroom')">MY SHOWROOM</button>
+      <button class="btn" onclick="go('tablet')">MARKETPLACE</button>
+      <button class="btn" onclick="go('showroom')">GARAGE</button>
+      <button class="btn" onclick="notify('Settings saved')">SETTINGS</button>
+    </div>
+    <div></div>
+    <div class="menu-right">
+      <div class="glass card-sm">
+        <div style="font-size:11px;color:var(--mut)">DAILY REWARDS</div>
+        <div class="row" style="margin-top:6px;justify-content:space-between">
+          <button class="btn" style="padding:6px 10px" onclick="claimReward()">CLAIM +$15K</button>
+          <span class="gold" style="font-size:12px">STREAK 3D</span>
+        </div>
+      </div>
+      <div class="glass card-sm">
+        <div style="font-size:11px;color:var(--cyan)">FEATURED RIDE: APEX GT-R</div>
+        <button class="btn btn-gold" style="width:100%;margin-top:8px" onclick="go('showroom')">OPEN DEALERSHIP</button>
+      </div>
+      <div class="glass card-sm">
+        <div style="font-size:11px;color:var(--mut)">SHOWROOM STATUS</div>
+        <div class="between" style="margin-top:6px;font-size:12px"><span>Owned Cars</span><strong id="ownedCount">1</strong></div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:var(--mut)">Open World Life & Dealership UI</div>
+</section>
+
+<!-- 02. FREE ROAM HUD (NO MAP / NO ENEMIES) -->
+<section id="hud" class="screen hud-bg">
+  <div class="between">
+    <div class="row">
+      <div class="glass pill">FREE ROAM</div>
+      <button class="btn pill" onclick="go('menu')">MENU</button>
+    </div>
+    <div class="row">
+      <div class="glass pill gold" id="cashHud">$250,000</div>
+      <div class="glass pill" id="clockHud">10:48 AM</div>
+      <button class="btn pill" onclick="go('tablet')">TABLET</button>
+    </div>
+  </div>
+  <div class="between" style="align-items:flex-end">
+    <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
+    <div class="hud-actions">
+      <button class="btn glass act" onclick="notify('Camera switched')">CAM</button>
+      <button class="btn btn-cyan act" onclick="go('showroom')">ENTER<br>CAR</button>
+      <button class="btn btn-gold act" onclick="go('tablet')">OPEN<br>SHOP</button>
+    </div>
+  </div>
+</section>
+
+<!-- 03. SHOWROOM & DEALERSHIP -->
+<section id="showroom" class="screen menu-bg">
+  <div class="between">
+    <button class="btn" onclick="go('hud')">← BACK</button>
+    <div class="glass pill gold" id="cashShow">CASH: $250,000</div>
+  </div>
+  <div class="show-grid">
+    <div style="text-align:center">
+      <svg id="carSvg" viewBox="0 0 560 190" style="width:min(92%,560px);filter:drop-shadow(0 18px 28px rgba(0,229,255,.22))">
+        <ellipse cx="280" cy="168" rx="220" ry="14" fill="rgba(0,0,0,.6)"/>
+        <path id="carBody" d="M68 136 L112 96 L210 66 L356 64 L452 94 L502 128 L494 152 L74 152 Z" fill="#00e5ff"/>
+        <path d="M214 74 L344 72 L416 98 L156 100 Z" fill="#091322" opacity=".9"/>
+        <circle cx="156" cy="150" r="30" fill="#0b0f17" stroke="#94a3b8" stroke-width="5"/>
+        <circle cx="428" cy="150" r="30" fill="#0b0f17" stroke="#94a3b8" stroke-width="5"/>
+      </svg>
+      <div class="swatches">
+        <div class="sw" style="background:#00e5ff" onclick="paint('#00e5ff')"></div>
+        <div class="sw" style="background:#f5b041" onclick="paint('#f5b041')"></div>
+        <div class="sw" style="background:#ef4444" onclick="paint('#ef4444')"></div>
+        <div class="sw" style="background:#e2e8f0" onclick="paint('#e2e8f0')"></div>
+        <div class="sw" style="background:#1e293b" onclick="paint('#1e293b')"></div>
+      </div>
+    </div>
+    <div class="glass" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div class="between"><strong>APEX GT-R</strong><span class="gold" style="font-size:17px;font-weight:800">$185,000</span></div>
+      <div style="font-size:11px;color:var(--mut)">TOP SPEED: 320 KM/H<div class="bar"><i style="width:90%"></i></div></div>
+      <div style="font-size:11px;color:var(--mut)">HORSEPOWER: 740 HP<div class="bar"><i style="width:84%"></i></div></div>
+      <div style="font-size:11px;color:var(--mut)">HANDLING: 88%<div class="bar"><i style="width:88%"></i></div></div>
+      <button class="btn btn-cyan" onclick="buyCar(185000,'APEX GT-R')">BUY VEHICLE</button>
+      <button class="btn btn-gold" onclick="sellCar(170000,'APEX GT-R')">LIST FOR SALE</button>
+      <button class="btn" onclick="go('hud')">TEST DRIVE</button>
+    </div>
+  </div>
+  <div></div>
+</section>
+
+<!-- 04. BUSINESS & SHOPPING TABLET -->
+<section id="tablet" class="screen menu-bg">
+  <div class="between">
+    <div class="row">
+      <button class="btn tab-btn active" data-t="vehicles" onclick="tab('vehicles',this)">VEHICLES</button>
+      <button class="btn tab-btn" data-t="properties" onclick="tab('properties',this)">PROPERTIES</button>
+      <button class="btn tab-btn" data-t="clothing" onclick="tab('clothing',this)">CLOTHING</button>
+      <button class="btn tab-btn" data-t="bank" onclick="tab('bank',this)">BANK & FINANCE</button>
+    </div>
+    <button class="btn" onclick="go('hud')">✕</button>
+  </div>
+  <div class="glass tablet">
+    <div class="tab-grid">
+      <div id="tabCards" class="cards"></div>
+      <div class="glass" style="padding:14px;display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <div style="font-size:11px;color:var(--mut)">BUSINESS NET WORTH</div>
+          <div class="gold" id="netWorth" style="font-size:24px;font-weight:800;margin:4px 0 12px">$1,420,000</div>
+          <div class="between" style="font-size:12px;margin-bottom:6px"><span>Cash</span><span id="cashTab">$250,000</span></div>
+          <div class="between" style="font-size:12px;margin-bottom:6px"><span>Active Showrooms</span><span>2</span></div>
+          <div class="between" style="font-size:12px"><span>Daily Revenue</span><span style="color:#4ade80">+$18,400</span></div>
+        </div>
+        <button class="btn btn-gold" onclick="collectRev()">COLLECT +$18.4K</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let cash = 250000, owned = 1, currentTab = 'vehicles';
+const data = {
+  vehicles: [
+    {n:'Hyper-V Concept',p:340000,m:'Showroom Ready',mode:'buy'},
+    {n:'Cruiser GT',p:96000,m:'Used • 92%',mode:'sell'},
+    {n:'Viper Roadster',p:120000,m:'In Stock',mode:'buy'}
+  ],
+  properties: [
+    {n:'Downtown Showroom',p:420000,m:'6 Car Slots',mode:'buy'},
+    {n:'Marina Lot',p:260000,m:'High Footfall',mode:'buy'},
+    {n:'Service Garage',p:150000,m:'Tuning Bay',mode:'buy'}
+  ],
+  clothing: [
+    {n:'Executive Suit',p:2400,m:'Dealer Rep +5%',mode:'buy'},
+    {n:'Track Jacket',p:1200,m:'Test Drive Gear',mode:'buy'},
+    {n:'Gold Watch',p:8500,m:'Luxury Tier',mode:'buy'}
+  ]
+};
+const fmt = n => '$' + n.toLocaleString('en-US');
+function notify(msg){const t=toast;t.textContent=msg;t.classList.add('show');clearTimeout(t._id);t._id=setTimeout(()=>t.classList.remove('show'),1700)}
+function sync(){
+  cashMenu.textContent=cashHud.textContent=cashTab.textContent=fmt(cash);
+  cashShow.textContent='CASH: '+fmt(cash);
+  netWorth.textContent=fmt(cash+1170000+(owned-1)*185000);
+  ownedCount.textContent=owned;
+}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function paint(hex){carBody.setAttribute('fill',hex);notify('Car color updated')}
+function claimReward(){cash+=15000;sync();notify('Claimed +$15,000')}
+function buyCar(p,n){if(cash<p)return notify('Not enough cash');cash-=p;owned++;sync();notify(n+' purchased')}
+function sellCar(p,n){cash+=p;if(owned>0)owned--;sync();notify(n+' listed & sold')}
+function collectRev(){cash+=18400;sync();notify('Collected +$18,400')}
+function tab(k,el){
+  currentTab=k;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  const box=tabCards;
+  if(k==='bank'){
+    box.innerHTML=`<div class="glass item" style="grid-column:span 3"><div><strong>Bank Transfer</strong><p style="font-size:12px;color:var(--mut);margin-top:4px">Instant liquidity for showroom inventory.</p></div><div class="row"><button class="btn btn-cyan" onclick="cash+=50000;sync();notify('+$50,000 Loan')">TAKE $50K LOAN</button><button class="btn" onclick="cash=Math.max(0,cash-50000);sync();notify('Paid $50,000')">REPAY $50K</button></div></div>`;
+    return;
+  }
+  box.innerHTML=data[k].map(x=>`
+    <div class="glass item">
+      <div class="thumb"><span style="font-size:11px;color:var(--cyan);font-weight:700">${x.n}</span></div>
+      <div><div style="font-size:13px;font-weight:700">${x.n}</div><div style="font-size:11px;color:var(--mut)">${x.m}</div></div>
+      <div class="between">
+        <span class="gold" style="font-weight:800">${fmt(x.p)}</span>
+        <button class="btn ${x.mode==='buy'?'btn-cyan':'btn-gold'}" style="padding:6px 10px" onclick="${x.mode==='buy'?`buyCar(${x.p},'${x.n}')`:`sellCar(${x.p},'${x.n}')`}">${x.mode.toUpperCase()}</button>
+      </div>
+    </div>`).join('');
+}
+/* Touch joystick */
+const joy=document.getElementById('joy'),knob=document.getElementById('knob');
+joy.addEventListener('touchmove',e=>{
+  const r=joy.getBoundingClientRect(),t=e.touches[0];
+  let dx=t.clientX-(r.left+r.width/2),dy=t.clientY-(r.top+r.height/2);
+  const d=Math.hypot(dx,dy),max=34;
+  if(d>max){dx=dx/d*max;dy=dy/d*max}
+  knob.style.transform=`translate(${dx}px,${dy}px)`;
+},{passive:true});
+joy.addEventListener('touchend',()=>{knob.style.transform='translate(0,0)'});
+tab('vehicles',document.querySelector('.tab-btn'));sync();
+</script>
+</body>
+</html>
