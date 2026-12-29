@@ -1,0 +1,31 @@
+name: Build OpenWorldUI APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle Wrapper JAR
+        run: gradle wrapper --gradle-version 8.9 --distribution-type bin
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenWorldUI-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
