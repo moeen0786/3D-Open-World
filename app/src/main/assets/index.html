@@ -386,7 +386,7 @@ function setState(state, activeActions = []) {
   document.querySelectorAll('.p-btn').forEach(btn => {
     const modes = (btn.dataset.modes || '').split(',');
     const action = (btn.getAttribute('onclick') || '').match(/fire\('([^']+)'\)/)?.[1];
-    btn.classList.toggle('visible', modes.includes(state) && active.has(action));
+    btn.classList.toggle('visible', active.has(action) && (modes.includes(state) || action === 'DRIVE'));
   });
 }
 function setOpenWorldContext(mode, activeActions = []) {
