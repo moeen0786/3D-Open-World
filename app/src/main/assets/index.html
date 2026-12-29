@@ -247,7 +247,7 @@ function placePin(e){
   const p=document.createElement('div');
   p.className='map-pin';p.style.left=(x*100)+'%';p.style.top=(y*100)+'%';
   $('mapCanvas').appendChild(p);
-  toast(\`Marker: \${dx} mi X, \${dy} mi Y\`);
+  toast(`Marker: ${dx} mi X, ${dy} mi Y`);
 }
 function clearPins(){document.querySelectorAll('.map-pin').forEach(n=>n.remove());toast('Markers cleared')}
 
@@ -280,7 +280,7 @@ function initDrag(){
     const key=el.dataset.key;
     let dx=Number(saved[key]?.dx||0), dy=Number(saved[key]?.dy||0);
     el.dataset.dx=dx;el.dataset.dy=dy;
-    if(dx||dy)el.style.transform=\`translate(\${dx}px,\${dy}px)\`;
+    if(dx||dy)el.style.transform=`translate(${dx}px,${dy}px)`;
     let startX=0,startY=0,active=false;
     el.addEventListener('pointerdown',e=>{
       if(!dragEnabled)return;
@@ -293,7 +293,7 @@ function initDrag(){
       if(!active||!dragEnabled)return;
       dx=e.clientX-startX;dy=e.clientY-startY;
       el.dataset.dx=dx;el.dataset.dy=dy;
-      el.style.transform=\`translate(\${dx}px,\${dy}px)\`;
+      el.style.transform=`translate(${dx}px,${dy}px)`;
       movedRecently=true;
     });
     el.addEventListener('pointerup',()=>{
@@ -341,7 +341,7 @@ if(joy&&knob){
     let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
     const d=Math.hypot(dx,dy),m=r.width*0.26;
     if(d>m){dx=dx/d*m;dy=dy/d*m}
-    knob.style.transform=\`translate(\${dx}px,\${dy}px)\`;
+    knob.style.transform=`translate(${dx}px,${dy}px)`;
   });
   joy.addEventListener('pointerup',()=>{knob.style.transform='translate(0,0)'});
   joy.addEventListener('pointercancel',()=>{knob.style.transform='translate(0,0)'});
