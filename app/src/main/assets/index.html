@@ -3,192 +3,333 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>OpenWorld UI</title>
+<title>OpenWorld UI Shell</title>
 <style>
-:root{--bg:#080d17;--panel:rgba(13,22,38,.72);--line:rgba(148,163,184,.24);--cyan:#00e5ff;--gold:#f5b041;--txt:#f1f5f9;--mut:#94a3b8}
+:root{
+  --panel:rgba(10,18,34,.88);
+  --line:rgba(125,211,252,.24);
+  --cyan:#00e5ff;
+  --gold:#f5b041;
+  --txt:#f8fafc;
+  --mut:#94a3b8;
+  --btn-scale:1;
+}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(circle at 50% 0%,#182b49,#060911 72%);color:var(--txt);width:100vw;height:100vh;overflow:hidden}
-.screen{position:fixed;inset:0;display:none;flex-direction:column;justify-content:space-between;padding:14px 20px;background:linear-gradient(180deg,rgba(8,13,23,.55),rgba(6,9,17,.88))}
+html,body{width:100%;height:100%;overflow:hidden;background:#060913;color:var(--txt)}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;justify-content:space-between;gap:10px;padding:clamp(8px,1.8vw,16px);background:radial-gradient(circle at 20% 15%,rgba(0,229,255,.14),transparent 45%),linear-gradient(160deg,#070c17,#0c1526 60%,#050810)}
 .screen.active{display:flex}
-.glass{background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
-.row{display:flex;align-items:center;gap:10px}
-.between{display:flex;align-items:center;justify-content:space-between}
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+@supports (backdrop-filter:blur(12px)){.glass{backdrop-filter:blur(12px)}}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .pill{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700}
-.gold{color:var(--gold)}
-.btn{border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--txt);border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn:active{transform:scale(.97)}
-.btn-cyan{background:linear-gradient(90deg,#00b4d8,#00e5ff);color:#041018;border:none;box-shadow:0 0 18px rgba(0,229,255,.35)}
-.btn-gold{background:linear-gradient(90deg,#d98a1c,#f5b041);color:#170e02;border:none;box-shadow:0 0 16px rgba(245,176,65,.3)}
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(2,6,23,.92);border:1px solid var(--cyan);color:var(--txt);padding:8px 16px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--txt);border-radius:12px;padding:calc(8px * var(--btn-scale)) calc(12px * var(--btn-scale));font-size:calc(11px * var(--btn-scale));font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;position:relative}
+.btn:active{transform:scale(.96)}
+.btn-cyan{background:linear-gradient(90deg,#00b4d8,#00e5ff);color:#041018;border:none}
+.btn-gold{background:linear-gradient(90deg,#d98a1c,#f5b041);color:#170e02;border:none}
+.icon{width:calc(16px * var(--btn-scale));height:calc(16px * var(--btn-scale));flex:0 0 auto}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.bar-wrap{width:min(420px,86vw);height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid var(--line)}
+.bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#00b4d8,#00e5ff);transition:width .12s linear}
+.menu-layout{display:grid;grid-template-columns:minmax(200px,280px) 1fr;gap:14px;align-items:center;flex:1;min-height:0}
+.nav-col{padding:12px;display:flex;flex-direction:column;gap:8px}
+.nav-col .btn{justify-content:flex-start}
+
+/* Mini-map & Partial Map Modal (50-mile blank grid, no roads/mountains/forests) */
+.minimap{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;cursor:pointer;border:1px solid var(--cyan);background:rgba(8,18,34,.9)}
+.map-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,14,.55);z-index:40}
+.map-modal.open{display:flex}
+.map-box{width:min(68vw,640px);height:min(62vh,430px);padding:14px;display:flex;flex-direction:column;gap:10px}
+.map-canvas{position:relative;flex:1;border-radius:12px;border:1px solid var(--line);background:repeating-linear-gradient(0deg,rgba(125,211,252,.08) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,rgba(125,211,252,.08) 0 1px,transparent 1px 40px),#07101f;overflow:hidden;cursor:crosshair}
+.map-center{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.map-pin{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--gold);border:2px solid #060913}
+
+/* HUD Controls */
+.joy{width:calc(112px * var(--btn-scale));height:calc(112px * var(--btn-scale));border-radius:50%;background:rgba(8,15,28,.68);border:1px solid var(--line);position:relative;touch-action:none}
+.knob{width:42%;height:42%;border-radius:50%;background:var(--cyan);position:absolute;left:29%;top:29%;opacity:.88}
+.hud-pad{display:grid;grid-template-columns:repeat(5,auto);gap:7px;align-items:center;justify-content:end;max-width:78vw}
+.draggable.drag-active{outline:2px dashed var(--gold);cursor:grab}
+.toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#040914;border:1px solid var(--cyan);padding:8px 16px;border-radius:999px;font-size:12px;opacity:0;transition:.2s;pointer-events:none;z-index:60}
 .toast.show{opacity:1}
-.menu-bg{background:radial-gradient(circle at 65% 45%,rgba(0,229,255,.16),transparent 45%),linear-gradient(120deg,#0b1526 20%,#11223a 60%,#070b14)}
-.menu-main{display:grid;grid-template-columns:230px 1fr 270px;gap:16px;align-items:center;flex:1;margin:10px 0}
-.menu-nav{padding:12px;display:flex;flex-direction:column;gap:8px}
-.menu-nav .btn{justify-content:flex-start}
-.menu-right{display:flex;flex-direction:column;gap:10px;align-self:stretch;justify-content:center}
-.card-sm{padding:10px 12px}
-.hud-bg{background:linear-gradient(180deg,#5b7b9a 0%,#3a4f66 42%,#1e2631 43%,#11161d 100%)}
-.joy{width:116px;height:116px;border-radius:50%;background:rgba(15,23,42,.45);border:1px solid rgba(255,255,255,.28);position:relative;touch-action:none}
-.knob{width:46px;height:46px;border-radius:50%;background:rgba(0,229,255,.35);border:1.5px solid var(--cyan);position:absolute;left:35px;top:35px}
-.hud-actions{display:grid;grid-template-columns:repeat(3,64px);gap:10px;align-items:center}
-.act{width:64px;height:64px;border-radius:50%;flex-direction:column;font-size:10px;padding:4px}
-.show-grid{display:grid;grid-template-columns:1fr 290px;gap:18px;align-items:center;flex:1;margin:8px 0}
-.swatches{display:flex;gap:8px;margin-top:12px;justify-content:center}
-.sw{width:24px;height:24px;border-radius:6px;border:2px solid rgba(255,255,255,.7);cursor:pointer}
-.bar{height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}
-.bar>i{display:block;height:100%;background:linear-gradient(90deg,#00b4d8,#00e5ff)}
-.tablet{flex:1;margin-top:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
-.tab-btn.active{background:rgba(0,229,255,.18);border-color:var(--cyan);color:var(--cyan)}
-.tab-grid{display:grid;grid-template-columns:1fr 230px;gap:14px;flex:1;min-height:0}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.item{padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
-.thumb{height:76px;border-radius:10px;background:radial-gradient(circle at 50% 60%,rgba(0,229,255,.22),rgba(15,23,42,.9));display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+@media (max-width:760px){.menu-layout{grid-template-columns:1fr}.hud-pad{grid-template-columns:repeat(3,auto)}}
 </style>
 </head>
 <body>
-<section id="menu" class="screen menu-bg active">
-  <div class="between">
-    <div class="glass pill row"><span>LVL 14</span><span style="color:var(--mut)">MUHAMMAD</span></div>
-    <div class="row">
-      <div class="glass pill gold" id="cashMenu">$250,000</div>
-      <button class="btn pill" onclick="go('hud')">HUD</button>
-    </div>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="ico-run" viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="15" cy="4.5" r="2.2"/><path d="M13.2 7.5l-3.1 2.4-2.6-.7-.6 1.9 3.4 1-.9 4.2-4.2 3.1 1.2 1.6 4.7-3.5 1.1-3.3 3.2 2.4.7 4.7 2-.3-.9-5.8-2.9-2.2 1.5-1.5 2.8 1.3.8-1.8-3.5-1.6z"/>
+  </symbol>
+  <symbol id="ico-sprint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+    <path d="M4 6h10M2 12h14M6 18h10M17 7l5 5-5 5"/>
+  </symbol>
+  <symbol id="ico-jump" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+    <path d="M12 19V5M6 11l6-6 6 6"/>
+  </symbol>
+  <symbol id="ico-fight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+    <path d="M14.5 4.5l5 5L9 20H4v-5L14.5 4.5z"/>
+  </symbol>
+  <symbol id="ico-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+    <circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/>
+  </symbol>
+  <symbol id="ico-aim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
+  </symbol>
+  <symbol id="ico-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <circle cx="12" cy="12" r="9"/><path d="M12 12l6-3M12 12l-6-3M12 12v9"/>
+  </symbol>
+  <symbol id="ico-crouch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+    <path d="M5 12h14M7 18h10"/>
+  </symbol>
+  <symbol id="ico-dodge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+    <path d="M4 12c4-5 12-5 16 0M15 8l5 4-5 4"/>
+  </symbol>
+  <symbol id="ico-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a3 3 0 016 0v2"/>
+  </symbol>
+</svg>
+
+<!-- 1. LOADING -->
+<section id="loading" class="screen active">
+  <div></div>
+  <div class="center">
+    <div style="font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:800">UI SHELL • 50 MI ZONE</div>
+    <h1 style="font-size:clamp(24px,4vw,38px)">OPEN WORLD UI</h1>
+    <div class="bar-wrap"><div id="loadFill" class="bar-fill"></div></div>
+    <div id="loadText" style="font-size:12px;color:var(--mut)">Loading interface... 0%</div>
+    <button class="btn btn-cyan" onclick="go('menu')">SKIP TO MENU</button>
   </div>
-  <div class="menu-main">
-    <div class="glass menu-nav">
-      <button class="btn btn-cyan" onclick="go('hud')">▶ PLAY</button>
-      <button class="btn" onclick="go('showroom')">MY SHOWROOM</button>
-      <button class="btn" onclick="go('tablet')">MARKETPLACE</button>
-      <button class="btn" onclick="go('showroom')">GARAGE</button>
-      <button class="btn" onclick="notify('Settings saved')">SETTINGS</button>
-    </div>
-    <div></div>
-    <div class="menu-right">
-      <div class="glass card-sm">
-        <div style="font-size:11px;color:var(--mut)">DAILY REWARDS</div>
-        <div class="row" style="margin-top:6px;justify-content:space-between">
-          <button class="btn" style="padding:6px 10px" onclick="claimReward()">CLAIM +$15K</button>
-          <span class="gold" style="font-size:12px">STREAK 3D</span>
-        </div>
-      </div>
-      <div class="glass card-sm">
-        <div style="font-size:11px;color:var(--cyan)">FEATURED RIDE: APEX GT-R</div>
-        <button class="btn btn-gold" style="width:100%;margin-top:8px" onclick="go('showroom')">OPEN DEALERSHIP</button>
-      </div>
-      <div class="glass card-sm">
-        <div style="font-size:11px;color:var(--mut)">SHOWROOM STATUS</div>
-        <div class="between" style="margin-top:6px;font-size:12px"><span>Owned Cars</span><strong id="ownedCount">1</strong></div>
-      </div>
-    </div>
-  </div>
-  <div style="font-size:11px;color:var(--mut)">Open World Life & Dealership UI</div>
+  <div style="font-size:11px;color:var(--mut)">Blank 50-mile map ready • No terrain/roads/forests added</div>
 </section>
-<section id="hud" class="screen hud-bg">
+
+<!-- 2. MAIN MENU -->
+<section id="menu" class="screen">
   <div class="between">
+    <div class="glass pill">MAIN MENU</div>
     <div class="row">
-      <div class="glass pill">FREE ROAM</div>
-      <button class="btn pill" onclick="go('menu')">MENU</button>
-    </div>
-    <div class="row">
-      <div class="glass pill gold" id="cashHud">$250,000</div>
-      <div class="glass pill" id="clockHud">10:48 AM</div>
-      <button class="btn pill" onclick="go('tablet')">TABLET</button>
+      <button class="btn pill" onclick="toggleMap(true)">50 MI MAP</button>
+      <button class="btn pill" onclick="go('settings')">CONTROL PANEL</button>
     </div>
   </div>
-  <div class="between" style="align-items:flex-end">
-    <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
-    <div class="hud-actions">
-      <button class="btn glass act" onclick="notify('Camera switched')">CAM</button>
-      <button class="btn btn-cyan act" onclick="go('showroom')">ENTER<br>CAR</button>
-      <button class="btn btn-gold act" onclick="go('tablet')">OPEN<br>SHOP</button>
+  <div class="menu-layout">
+    <div class="glass nav-col">
+      <button class="btn btn-cyan" onclick="go('hud')">ENTER OPEN WORLD</button>
+      <button class="btn" onclick="go('navhub')">NAVIGATION HUB</button>
+      <button class="btn" onclick="go('settings')">CONTROL PANEL</button>
+      <button class="btn" onclick="go('loading')">RELOAD UI</button>
     </div>
-  </div>
-</section>
-<section id="showroom" class="screen menu-bg">
-  <div class="between">
-    <button class="btn" onclick="go('hud')">← BACK</button>
-    <div class="glass pill gold" id="cashShow">CASH: $250,000</div>
-  </div>
-  <div class="show-grid">
-    <div style="text-align:center">
-      <svg id="carSvg" viewBox="0 0 560 190" style="width:min(92%,560px);filter:drop-shadow(0 18px 28px rgba(0,229,255,.22))">
-        <ellipse cx="280" cy="168" rx="220" ry="14" fill="rgba(0,0,0,.6)"/>
-        <path id="carBody" d="M68 136 L112 96 L210 66 L356 64 L452 94 L502 128 L494 152 L74 152 Z" fill="#00e5ff"/>
-        <path d="M214 74 L344 72 L416 98 L156 100 Z" fill="#091322" opacity=".9"/>
-        <circle cx="156" cy="150" r="30" fill="#0b0f17" stroke="#94a3b8" stroke-width="5"/>
-        <circle cx="428" cy="150" r="30" fill="#0b0f17" stroke="#94a3b8" stroke-width="5"/>
-      </svg>
-      <div class="swatches">
-        <div class="sw" style="background:#00e5ff" onclick="paint('#00e5ff')"></div>
-        <div class="sw" style="background:#f5b041" onclick="paint('#f5b041')"></div>
-        <div class="sw" style="background:#ef4444" onclick="paint('#ef4444')"></div>
-        <div class="sw" style="background:#e2e8f0" onclick="paint('#e2e8f0')"></div>
-        <div class="sw" style="background:#1e293b" onclick="paint('#1e293b')"></div>
+    <div class="glass" style="padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:12px;color:var(--gold);font-weight:800">MAP SCALE: 50 MILES</div>
+      <p style="font-size:13px;color:var(--mut);line-height:1.5">
+        Compact top map opens in a partial window (never full screen). All open-world buttons include icons, drag positioning, and size scaling.
+      </p>
+      <div class="row">
+        <button class="btn btn-gold" onclick="go('hud')">OPEN HUD</button>
+        <button class="btn" onclick="toggleMap(true)">PREVIEW MAP</button>
       </div>
-    </div>
-    <div class="glass" style="padding:16px;display:flex;flex-direction:column;gap:10px">
-      <div class="between"><strong>APEX GT-R</strong><span class="gold" style="font-size:17px;font-weight:800">$185,000</span></div>
-      <div style="font-size:11px;color:var(--mut)">TOP SPEED: 320 KM/H<div class="bar"><i style="width:90%"></i></div></div>
-      <div style="font-size:11px;color:var(--mut)">HORSEPOWER: 740 HP<div class="bar"><i style="width:84%"></i></div></div>
-      <div style="font-size:11px;color:var(--mut)">HANDLING: 88%<div class="bar"><i style="width:88%"></i></div></div>
-      <button class="btn btn-cyan" onclick="buyCar(185000,'APEX GT-R')">BUY VEHICLE</button>
-      <button class="btn btn-gold" onclick="sellCar(170000,'APEX GT-R')">LIST FOR SALE</button>
-      <button class="btn" onclick="go('hud')">TEST DRIVE</button>
     </div>
   </div>
   <div></div>
 </section>
-<section id="tablet" class="screen menu-bg">
+
+<!-- 3. OPEN WORLD HUD -->
+<section id="hud" class="screen">
   <div class="between">
     <div class="row">
-      <button class="btn tab-btn active" data-t="vehicles" onclick="tab('vehicles',this)">VEHICLES</button>
-      <button class="btn tab-btn" data-t="properties" onclick="tab('properties',this)">PROPERTIES</button>
-      <button class="btn tab-btn" data-t="clothing" onclick="tab('clothing',this)">CLOTHING</button>
-      <button class="btn tab-btn" data-t="bank" onclick="tab('bank',this)">BANK & FINANCE</button>
+      <button class="btn pill" onclick="go('menu')">MENU</button>
+      <button class="minimap draggable" data-key="map" onclick="onMapClick()">
+        <span style="width:9px;height:9px;border-radius:50%;background:var(--cyan)"></span>
+        <span style="font-size:11px;font-weight:800">MAP • 50 MI</span>
+      </button>
+      <button class="btn pill" onclick="go('settings')">CONTROLS</button>
     </div>
-    <button class="btn" onclick="go('hud')">✕</button>
+    <div class="row">
+      <button class="btn pill" onclick="toggleDrag()">DRAG: <span id="dragState">OFF</span></button>
+      <button class="btn pill btn-cyan" onclick="go('navhub')">NAV</button>
+    </div>
   </div>
-  <div class="glass tablet">
-    <div class="tab-grid">
-      <div id="tabCards" class="cards"></div>
-      <div class="glass" style="padding:14px;display:flex;flex-direction:column;justify-content:space-between">
-        <div>
-          <div style="font-size:11px;color:var(--mut)">BUSINESS NET WORTH</div>
-          <div class="gold" id="netWorth" style="font-size:24px;font-weight:800;margin:4px 0 12px">$1,420,000</div>
-          <div class="between" style="font-size:12px;margin-bottom:6px"><span>Cash</span><span id="cashTab">$250,000</span></div>
-          <div class="between" style="font-size:12px;margin-bottom:6px"><span>Active Showrooms</span><span>2</span></div>
-          <div class="between" style="font-size:12px"><span>Daily Revenue</span><span style="color:#4ade80">+$18,400</span></div>
-        </div>
-        <button class="btn btn-gold" onclick="collectRev()">COLLECT +$18.4K</button>
-      </div>
+
+  <div class="between" style="align-items:flex-end">
+    <div class="joy draggable" data-key="joy" id="joy"><div class="knob" id="knob"></div></div>
+    <div class="hud-pad draggable" data-key="pad" id="hudPad">
+      <button class="btn btn-cyan" onclick="act('RUN')"><svg class="icon"><use href="#ico-run"/></svg>RUN</button>
+      <button class="btn" onclick="act('SPRINT')"><svg class="icon"><use href="#ico-sprint"/></svg>SPRINT</button>
+      <button class="btn" onclick="act('JUMP')"><svg class="icon"><use href="#ico-jump"/></svg>JUMP</button>
+      <button class="btn btn-gold" onclick="act('FIGHT')"><svg class="icon"><use href="#ico-fight"/></svg>FIGHT</button>
+      <button class="btn" onclick="act('ACTION')"><svg class="icon"><use href="#ico-action"/></svg>ACTION</button>
+      <button class="btn" onclick="act('AIM')"><svg class="icon"><use href="#ico-aim"/></svg>AIM</button>
+      <button class="btn" onclick="act('DRIVE')"><svg class="icon"><use href="#ico-drive"/></svg>DRIVE</button>
+      <button class="btn" onclick="act('CROUCH')"><svg class="icon"><use href="#ico-crouch"/></svg>CROUCH</button>
+      <button class="btn" onclick="act('DODGE')"><svg class="icon"><use href="#ico-dodge"/></svg>DODGE</button>
+      <button class="btn" onclick="act('BAG')"><svg class="icon"><use href="#ico-bag"/></svg>BAG</button>
     </div>
   </div>
 </section>
+
+<!-- 4. NAVIGATION HUB -->
+<section id="navhub" class="screen">
+  <div class="between">
+    <button class="btn" onclick="go('hud')">← BACK TO HUD</button>
+    <div class="glass pill">NAVIGATION</div>
+  </div>
+  <div class="center">
+    <div class="glass" style="padding:18px;width:min(520px,92vw);display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-cyan" onclick="go('loading')">1. Loading Screen</button>
+      <button class="btn" onclick="go('menu')">2. Main Menu</button>
+      <button class="btn" onclick="go('hud')">3. Open World HUD (50-Mi Map + Buttons)</button>
+      <button class="btn" onclick="go('settings')">4. Control Panel & Settings</button>
+    </div>
+  </div>
+  <div></div>
+</section>
+
+<!-- 5. CONTROL PANEL & SETTINGS -->
+<section id="settings" class="screen">
+  <div class="between">
+    <button class="btn" onclick="go('hud')">← BACK</button>
+    <div class="glass pill">CONTROL PANEL</div>
+  </div>
+  <div class="center">
+    <div class="glass" style="padding:18px;width:min(500px,92vw);display:flex;flex-direction:column;gap:14px">
+      <div class="between">
+        <span>Button Size Scale</span>
+        <strong id="scaleLabel">100%</strong>
+      </div>
+      <input id="scaleSlider" type="range" min="0.75" max="1.45" step="0.05" value="1" oninput="setScale(this.value)">
+      <div class="between">
+        <span>Move Buttons Freely (Drag)</span>
+        <button class="btn btn-cyan" onclick="toggleDrag()">TOGGLE DRAG</button>
+      </div>
+      <div class="between">
+        <span>Map Size</span>
+        <span style="color:var(--gold)">50 Miles (Blank)</span>
+      </div>
+      <button class="btn btn-gold" onclick="resetLayout()">RESET BUTTON SIZE & POSITIONS</button>
+    </div>
+  </div>
+  <div></div>
+</section>
+
+<!-- PARTIAL MAP OVERLAY (NEVER FULL SCREEN) -->
+<div id="mapModal" class="map-modal" onclick="if(event.target===this)toggleMap(false)">
+  <div class="glass map-box">
+    <div class="between">
+      <strong>50-MILE MAP (BLANK GRID)</strong>
+      <button class="btn" onclick="toggleMap(false)">CLOSE</button>
+    </div>
+    <div id="mapCanvas" class="map-canvas" onclick="placePin(event)">
+      <div class="map-center" title="Player"></div>
+    </div>
+    <div class="between" style="font-size:11px;color:var(--mut)">
+      <span>Tap inside to drop marker</span>
+      <button class="btn" style="padding:5px 10px" onclick="clearPins()">CLEAR PINS</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 <script>
-(()=>{'use strict';
-const byId=id=>document.getElementById(id),setText=(id,v)=>{const n=byId(id);if(n)n.textContent=v;};
-let cash=250000,owned=1;
-const data={vehicles:[{n:'Hyper-V Concept',p:340000,m:'Showroom Ready',mode:'buy'},{n:'Cruiser GT',p:96000,m:'Used • 92%',mode:'sell'},{n:'Viper Roadster',p:120000,m:'In Stock',mode:'buy'}],properties:[{n:'Downtown Showroom',p:420000,m:'6 Car Slots',mode:'buy'},{n:'Marina Lot',p:260000,m:'High Footfall',mode:'buy'},{n:'Service Garage',p:150000,m:'Tuning Bay',mode:'buy'}],clothing:[{n:'Executive Suit',p:2400,m:'Dealer Rep +5%',mode:'buy'},{n:'Track Jacket',p:1200,m:'Test Drive Gear',mode:'buy'},{n:'Gold Watch',p:8500,m:'Luxury Tier',mode:'buy'}]};
-const fmt=n=>'$'+Number(n).toLocaleString('en-US');
-function notify(msg){const t=byId('toast');if(!t)return;t.textContent=msg;t.classList.add('show');if(t._timer)clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),1700);}
-function sync(){const m=fmt(cash);['cashMenu','cashHud','cashTab'].forEach(id=>setText(id,m));setText('cashShow','CASH: '+m);setText('netWorth',fmt(cash+1170000+(owned-1)*185000));setText('ownedCount',owned);}
-function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));const target=byId(id);if(target&&target.classList.contains('screen'))target.classList.add('active');else notify('Screen unavailable');}
-function paint(hex){const n=byId('carBody');if(n)n.setAttribute('fill',hex);notify('Car color updated');}
-function claimReward(){cash+=15000;sync();notify('Claimed +$15,000');}
-function buyCar(p,n){if(cash<p)return notify('Not enough cash');cash-=p;owned++;sync();notify(n+' purchased');}
-function sellCar(p,n){cash+=p;if(owned>0)owned--;sync();notify(n+' listed & sold');}
-function collectRev(){cash+=18400;sync();notify('Collected +$18,400');}
-function tab(key,button){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');const box=byId('tabCards');if(!box)return;
-if(key==='bank'){box.innerHTML='<div class="glass item" style="grid-column:span 3"><div><strong>Bank Transfer</strong><p style="font-size:12px;color:var(--mut);margin-top:4px">Instant liquidity for showroom inventory.</p></div><div class="row"><button class="btn btn-cyan" id="takeLoan">TAKE $50K LOAN</button><button class="btn" id="repayLoan">REPAY $50K</button></div></div>';const a=byId('takeLoan'),b=byId('repayLoan');if(a)a.addEventListener('click',()=>{cash+=50000;sync();notify('+$50,000 Loan');});if(b)b.addEventListener('click',()=>{cash=Math.max(0,cash-50000);sync();notify('Paid $50,000');});return;}
-const items=data[key];if(!items){box.replaceChildren();return;}
-box.innerHTML=items.map((x,i)=>'<div class="glass item"><div class="thumb"><span style="font-size:11px;color:var(--cyan);font-weight:700">'+x.n+'</span></div><div><div style="font-size:13px;font-weight:700">'+x.n+'</div><div style="font-size:11px;color:var(--mut)">'+x.m+'</div></div><div class="between"><span class="gold" style="font-weight:800">'+fmt(x.p)+'</span><button class="btn '+(x.mode==='buy'?'btn-cyan':'btn-gold')+'" style="padding:6px 10px" data-index="'+i+'">'+x.mode.toUpperCase()+'</button></div></div>').join('');
-box.querySelectorAll('[data-index]').forEach(b=>b.addEventListener('click',()=>{const x=items[Number(b.getAttribute('data-index'))];if(!x)return;if(x.mode==='buy')buyCar(x.p,x.n);else sellCar(x.p,x.n);}));
+const MAP_RADIUS_MILES = 50;
+const $ = id => document.getElementById(id);
+let dragEnabled = false;
+let movedRecently = false;
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1400)}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));const x=$(id);if(x)x.classList.add('active')}
+function act(name){if(dragEnabled)return;toast(name + ' triggered')}
+function toggleMap(open){$('mapModal').classList.toggle('open',open)}
+function onMapClick(){if(movedRecently)return;toggleMap(true)}
+
+function placePin(e){
+  const r=$('mapCanvas').getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+  const dx=((x-0.5)*2*MAP_RADIUS_MILES).toFixed(1), dy=((0.5-y)*2*MAP_RADIUS_MILES).toFixed(1);
+  const p=document.createElement('div');
+  p.className='map-pin';p.style.left=(x*100)+'%';p.style.top=(y*100)+'%';
+  $('mapCanvas').appendChild(p);
+  toast(\`Marker: \${dx} mi X, \${dy} mi Y\`);
 }
-Object.assign(window,{go,notify,paint,claimReward,buyCar,sellCar,collectRev,tab});
-const joy=byId('joy'),knob=byId('knob');if(joy&&knob){joy.addEventListener('touchmove',e=>{if(!e.touches||!e.touches.length)return;const r=joy.getBoundingClientRect(),t=e.touches[0];let x=t.clientX-(r.left+r.width/2),y=t.clientY-(r.top+r.height/2);const d=Math.hypot(x,y),max=34;if(d>max){x=x/d*max;y=y/d*max;}knob.style.transform='translate('+x+'px,'+y+'px)';},{passive:true});const reset=()=>{knob.style.transform='translate(0,0)';};joy.addEventListener('touchend',reset);joy.addEventListener('touchcancel',reset);}
-const first=document.querySelector('.tab-btn');if(first)tab('vehicles',first);sync();
-})();
+function clearPins(){document.querySelectorAll('.map-pin').forEach(n=>n.remove());toast('Markers cleared')}
+
+function setScale(val){
+  const v=Number(val)||1;
+  document.documentElement.style.setProperty('--btn-scale',v);
+  $('scaleLabel').textContent=Math.round(v*100)+'%';
+  $('scaleSlider').value=v;
+  localStorage.setItem('ow_btn_scale',String(v));
+}
+
+function toggleDrag(){
+  dragEnabled=!dragEnabled;
+  $('dragState').textContent=dragEnabled?'ON':'OFF';
+  document.querySelectorAll('.draggable').forEach(el=>el.classList.toggle('drag-active',dragEnabled));
+  toast(dragEnabled?'Drag mode ON: move controls':'Drag mode OFF');
+}
+
+function resetLayout(){
+  localStorage.removeItem('ow_btn_scale');
+  localStorage.removeItem('ow_positions');
+  setScale(1);
+  document.querySelectorAll('.draggable').forEach(el=>{el.style.transform='';el.dataset.dx='0';el.dataset.dy='0';});
+  toast('Layout reset');
+}
+
+function initDrag(){
+  const saved=JSON.parse(localStorage.getItem('ow_positions')||'{}');
+  document.querySelectorAll('.draggable').forEach(el=>{
+    const key=el.dataset.key;
+    let dx=Number(saved[key]?.dx||0), dy=Number(saved[key]?.dy||0);
+    el.dataset.dx=dx;el.dataset.dy=dy;
+    if(dx||dy)el.style.transform=\`translate(\${dx}px,\${dy}px)\`;
+    let startX=0,startY=0,active=false;
+    el.addEventListener('pointerdown',e=>{
+      if(!dragEnabled)return;
+      active=true;movedRecently=false;
+      startX=e.clientX-Number(el.dataset.dx||0);
+      startY=e.clientY-Number(el.dataset.dy||0);
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove',e=>{
+      if(!active||!dragEnabled)return;
+      dx=e.clientX-startX;dy=e.clientY-startY;
+      el.dataset.dx=dx;el.dataset.dy=dy;
+      el.style.transform=\`translate(\${dx}px,\${dy}px)\`;
+      movedRecently=true;
+    });
+    el.addEventListener('pointerup',()=>{
+      if(!active)return;active=false;
+      const all=JSON.parse(localStorage.getItem('ow_positions')||'{}');
+      all[key]={dx:Number(el.dataset.dx||0),dy:Number(el.dataset.dy||0)};
+      localStorage.setItem('ow_positions',JSON.stringify(all));
+      setTimeout(()=>{movedRecently=false;},180);
+    });
+  });
+}
+
+let p=0;
+const timer=setInterval(()=>{
+  p+=10;
+  if($('loadFill'))$('loadFill').style.width=p+'%';
+  if($('loadText'))$('loadText').textContent='Loading interface... '+p+'%';
+  if(p>=100){clearInterval(timer);setTimeout(()=>go('menu'),250)}
+},120);
+
+const joy=$('joy'),knob=$('knob');
+if(joy&&knob){
+  joy.addEventListener('pointermove',e=>{
+    if(dragEnabled||e.buttons===0&&e.pointerType==='mouse')return;
+    const r=joy.getBoundingClientRect();
+    let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+    const d=Math.hypot(dx,dy),m=r.width*0.26;
+    if(d>m){dx=dx/d*m;dy=dy/d*m}
+    knob.style.transform=\`translate(\${dx}px,\${dy}px)\`;
+  });
+  joy.addEventListener('pointerup',()=>{knob.style.transform='translate(0,0)'});
+  joy.addEventListener('pointercancel',()=>{knob.style.transform='translate(0,0)'});
+}
+
+setScale(localStorage.getItem('ow_btn_scale')||'1');
+initDrag();
 </script>
 </body>
 </html>
