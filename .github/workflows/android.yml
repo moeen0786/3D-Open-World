@@ -3,7 +3,8 @@ name: Build OpenWorldUI APK
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "master" ]
+    branches:
+      - active
 
 jobs:
   build:
