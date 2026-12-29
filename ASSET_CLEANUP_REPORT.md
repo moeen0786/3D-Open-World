@@ -5,9 +5,9 @@ Comparison: `43638384301079506c877542fde5443031eb1523` → `65de0234511edcc17755
 The following asset files were removed from `app/src/main/assets/` because they were not referenced by the current scene loader or were raw source/archive downloads. Required runtime GLB models, the referenced PBR maps, the city landmark GLB, and the single selected HDRI were retained.
 
 - Removed files: **363**
-- Removed bytes: **151613048.00 MB**
+- Removed size: **144.59 MB**
 - Current asset files: **47**
-- Current asset directory: approximately **24025596.00 MB**
+- Current asset directory: approximately **22.91 MB**
 
 ## Exact removed paths
 
