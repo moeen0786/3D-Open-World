@@ -37,6 +37,7 @@
  <div id="toast"></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/examples/js/loaders/RGBELoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (function(){
@@ -126,10 +127,121 @@ if(THREE.GLTFLoader){
  },undefined,function(error){console.error('GLB load failed',error);toast('Building model could not load; procedural city retained')});
 }else{toast('GLTFLoader unavailable; procedural city retained')}
 var treeMat=mat(0x315c38),leafMat=mat(0x477b43),trunkMat=mat(0x57402a);var treePositions=[];
-for(var t=0;t<1050;t++){var tx=(seeded(t+200)*2-1)*2850,tz=(seeded(t+900)*2-1)*2850;if(Math.abs(tx)<980&&Math.abs(tz)<980)continue;if(Math.abs(tx)>1850||Math.abs(tz)>1850||seeded(t+88)>.56)treePositions.push({x:tx,z:tz,s:.65+seeded(t+55)*1.1})}
+for(var t=0;t<1050;t++){var tx=(seeded(t+200)*2-1)*2850,tz=(seeded(t+900)*2-1)*2850;if((Math.abs(tx)<980&&Math.abs(tz)<980)||(tx>1020&&tx<2100&&tz>40&&tz<820))continue;if(Math.abs(tx)>1850||Math.abs(tz)>1850||seeded(t+88)>.56)treePositions.push({x:tx,z:tz,s:.65+seeded(t+55)*1.1})}
 if(treePositions.length){var trunkBatch=new THREE.InstancedMesh(new THREE.BoxGeometry(.9,5,.9),trunkMat,treePositions.length),leafBatch=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(3.3,1),leafMat,treePositions.length),treeDummy=new THREE.Object3D();treePositions.forEach(function(p,i){var y=heightAt(p.x,p.z);treeDummy.position.set(p.x,y+2.5*p.s,p.z);treeDummy.scale.setScalar(p.s);treeDummy.updateMatrix();trunkBatch.setMatrixAt(i,treeDummy.matrix);treeDummy.position.set(p.x,y+6*p.s,p.z);treeDummy.scale.setScalar(p.s);treeDummy.updateMatrix();leafBatch.setMatrixAt(i,treeDummy.matrix)});trunkBatch.instanceMatrix.needsUpdate=true;leafBatch.instanceMatrix.needsUpdate=true;scene.add(trunkBatch,leafBatch)}
-var rockMat=mat(0x77766d),rockPositions=[];for(var r=0;r<85;r++){var rx=(seeded(r+4000)*2-1)*2750,rz=(seeded(r+5000)*2-1)*2750;if(Math.abs(rx)<1200&&Math.abs(rz)<1200)continue;rockPositions.push({x:rx,z:rz,s:8+seeded(r)*25,rx:seeded(r+2),ry:seeded(r+4),rzr:seeded(r+6)})}
+var rockMat=mat(0x77766d),rockPositions=[];for(var r=0;r<85;r++){var rx=(seeded(r+4000)*2-1)*2750,rz=(seeded(r+5000)*2-1)*2750;if((Math.abs(rx)<1200&&Math.abs(rz)<1200)||(rx>1020&&rx<2100&&rz>40&&rz<820))continue;rockPositions.push({x:rx,z:rz,s:8+seeded(r)*25,rx:seeded(r+2),ry:seeded(r+4),rzr:seeded(r+6)})}
 if(rockPositions.length){var rockBatch=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,1),rockMat,rockPositions.length),rockDummy=new THREE.Object3D();rockPositions.forEach(function(p,i){rockDummy.position.set(p.x,heightAt(p.x,p.z)+8,p.z);rockDummy.rotation.set(p.rx,p.ry,p.rzr);rockDummy.scale.setScalar(p.s);rockDummy.updateMatrix();rockBatch.setMatrixAt(i,rockDummy.matrix)});rockBatch.instanceMatrix.needsUpdate=true;scene.add(rockBatch)}
+
+// Load selected real CC0 assets only; keep the rest of the library available for later world expansion.
+var worldAssetLoader=new THREE.GLTFLoader(),worldTextureLoader=new THREE.TextureLoader(),pendingWorldAssets=0;
+function loadWorldGLB(url,onReady){
+ pendingWorldAssets++;
+ worldAssetLoader.load(url,function(gltf){try{onReady(gltf)}catch(error){console.error('Asset setup failed:',url,error)}finally{pendingWorldAssets=Math.max(0,pendingWorldAssets-1)}},undefined,function(error){console.warn('Optional model unavailable:',url,error);pendingWorldAssets=Math.max(0,pendingWorldAssets-1)});
+}
+function loadWorldTexture(url,repeatX,repeatY,isColor,onReady){
+ pendingWorldAssets++;
+ worldTextureLoader.load(url,function(texture){
+  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(repeatX,repeatY);
+  texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  texture.encoding=isColor?THREE.sRGBEncoding:THREE.LinearEncoding;
+  texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;
+  try{onReady(texture)}finally{pendingWorldAssets=Math.max(0,pendingWorldAssets-1)}
+ },undefined,function(error){console.warn('Optional texture unavailable:',url,error);pendingWorldAssets=Math.max(0,pendingWorldAssets-1)});
+}
+function normalizeWorldModel(source,targetW,targetH,targetD,uniformScale,scaleByHeight){
+ source.updateMatrixWorld(true);
+ var bounds=new THREE.Box3().setFromObject(source),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+ if(!size.x||!size.y||!size.z)return null;
+ source.position.x-=center.x;source.position.y-=bounds.min.y;source.position.z-=center.z;
+ var wrapper=new THREE.Group();wrapper.add(source);
+ if(uniformScale){var divisor=scaleByHeight?size.y:Math.max(size.x,size.z);wrapper.scale.setScalar(uniformScale/divisor)}
+ else wrapper.scale.set(targetW/size.x,targetH/size.y,targetD/size.z);
+ return wrapper;
+}
+function prepareWorldMeshes(root,cast){
+ root.traverse(function(node){if(node.isMesh){node.castShadow=!!cast;node.receiveShadow=true;node.frustumCulled=true;if(node.material){var list=Array.isArray(node.material)?node.material:[node.material];list.forEach(function(material){if(material.roughness!==undefined)material.roughness=Math.max(.48,material.roughness);material.needsUpdate=true})}}});
+}
+// AmbientCG PBR maps upgrade roads, sidewalks, terrain and procedural facades.
+loadWorldTexture('textures/Road001/Road001_1K-JPG_Color.jpg',150,2,true,function(t){roadMat.map=t;roadMat.color.set(0xffffff);roadMat.needsUpdate=true});
+loadWorldTexture('textures/Road001/Road001_1K-JPG_NormalGL.jpg',150,2,false,function(t){roadMat.normalMap=t;roadMat.normalScale.set(.65,.65);roadMat.needsUpdate=true});
+loadWorldTexture('textures/Road001/Road001_1K-JPG_Roughness.jpg',150,2,false,function(t){roadMat.roughnessMap=t;roadMat.needsUpdate=true});
+loadWorldTexture('textures/PavingStones069/PavingStones069_1K-JPG_Color.jpg',18,3,true,function(t){sideMat.map=t;sideMat.color.set(0xffffff);sideMat.needsUpdate=true});
+loadWorldTexture('textures/PavingStones069/PavingStones069_1K-JPG_NormalGL.jpg',18,3,false,function(t){sideMat.normalMap=t;sideMat.normalScale.set(.55,.55);sideMat.needsUpdate=true});
+loadWorldTexture('textures/PavingStones069/PavingStones069_1K-JPG_Roughness.jpg',18,3,false,function(t){sideMat.roughnessMap=t;sideMat.needsUpdate=true});
+loadWorldTexture('textures/Ground069/Ground069_1K-JPG_Color.jpg',85,85,true,function(t){groundMat.map=t;groundMat.vertexColors=false;groundMat.needsUpdate=true});
+loadWorldTexture('textures/Ground069/Ground069_1K-JPG_NormalGL.jpg',85,85,false,function(t){groundMat.normalMap=t;groundMat.normalScale.set(.55,.55);groundMat.needsUpdate=true});
+loadWorldTexture('textures/Ground069/Ground069_1K-JPG_Roughness.jpg',85,85,false,function(t){groundMat.roughnessMap=t;groundMat.needsUpdate=true});
+loadWorldTexture('textures/Facade001/Facade001_1K-JPG_Color.jpg',2,1,true,function(t){facadeMats.forEach(function(m){m.map=t;m.color.set(0xffffff);m.needsUpdate=true})});
+loadWorldTexture('textures/Facade001/Facade001_1K-JPG_NormalGL.jpg',2,1,false,function(t){facadeMats.forEach(function(m){m.normalMap=t;m.normalScale.set(.45,.45);m.needsUpdate=true})});
+loadWorldTexture('textures/Facade001/Facade001_1K-JPG_Roughness.jpg',2,1,false,function(t){facadeMats.forEach(function(m){m.roughnessMap=t;m.needsUpdate=true})});
+// One 2K urban HDRI supplies image-based reflections; the other large HDR files stay unloaded.
+if(THREE.RGBELoader){
+ pendingWorldAssets++;
+ new THREE.RGBELoader().setDataType(THREE.UnsignedByteType).load('environment/hdris/urban_street_01_2k.hdr',function(hdr){
+  try{var pmrem=new THREE.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();scene.environment=pmrem.fromEquirectangular(hdr).texture;hdr.dispose();pmrem.dispose()}
+  catch(error){console.warn('HDR environment setup failed',error)}
+  finally{pendingWorldAssets=Math.max(0,pendingWorldAssets-1)}
+ },undefined,function(error){console.warn('HDR environment unavailable',error);pendingWorldAssets=Math.max(0,pendingWorldAssets-1)});
+}
+// A real Kenney suburban neighborhood is placed in a clear district beyond downtown.
+var suburbSlots=[];
+for(var sr=0;sr<3;sr++)for(var sc=0;sc<4;sc++)suburbSlots.push({x:1170+sc*260,z:130+sr*260});
+var suburbLetters='abcdefghijkl'.split('');
+suburbLetters.forEach(function(letter,index){
+ var slot=suburbSlots[index],url='models/free-assets/kenney-suburban/building-type-'+letter+'.glb';
+ loadWorldGLB(url,function(gltf){
+  var model=normalizeWorldModel(gltf.scene.clone(true),25,18,24,false);if(!model)return;
+  prepareWorldMeshes(model,false);model.position.set(slot.x,heightAt(slot.x,slot.z),slot.z);scene.add(model);
+  var data={x:slot.x,z:slot.z,w:25,d:24,h:18,type:'House',name:'Suburban Home '+String(index+1).padStart(2,'0'),group:model,door:null,mesh:null,inside:false};
+  model.traverse(function(node){if(node.isMesh){if(!data.mesh)data.mesh=node;node.userData.data=data;buildingMeshes.push(node)}});
+  buildings.push(data);
+ });
+});
+// Fit modular Kenney intersections to the existing road grid.
+loadWorldGLB('models/free-assets/kenney-roads/road-intersection.glb',function(gltf){
+ for(var ix=4;ix<=7;ix++)for(var iz=0;iz<=3;iz++){
+  var x=ix*260,z=iz*260,tile=normalizeWorldModel(gltf.scene.clone(true),18,.3,18,false);
+  if(tile){prepareWorldMeshes(tile,false);tile.position.set(x,.22,z);scene.add(tile)}
+ }
+});
+// Parked CC0 vehicles along the suburban streets.
+var vehicleSpecs=[
+ {file:'k-car-sedan.glb',x:1120,z:8,angle:Math.PI/2},
+ {file:'k-car-suv.glb',x:1380,z:8,angle:Math.PI/2},
+ {file:'k-car-hatchback-sports.glb',x:1640,z:8,angle:Math.PI/2},
+ {file:'k-car-taxi.glb',x:1900,z:8,angle:Math.PI/2},
+ {file:'q-cars-sportscar.glb',x:1040,z:130,angle:0},
+ {file:'q-cars-normalcar1.glb',x:1040,z:390,angle:0},
+ {file:'q-cars-suv.glb',x:1040,z:650,angle:0},
+ {file:'k-car-delivery.glb',x:1040,z:910,angle:0}
+];
+vehicleSpecs.forEach(function(spec){
+ loadWorldGLB('models/free-assets/vehicles/'+spec.file,function(gltf){
+  var root=gltf.scene.clone(true);root.updateMatrixWorld(true);
+  var bounds=new THREE.Box3().setFromObject(root),size=bounds.getSize(new THREE.Vector3()),longAxisX=size.x>=size.z;
+  var model=normalizeWorldModel(root,0,0,0,5.8,false);if(!model)return;
+  prepareWorldMeshes(model,true);
+  model.rotation.y=spec.angle===Math.PI/2?(longAxisX?0:Math.PI/2):(longAxisX?Math.PI/2:0);
+  model.position.set(spec.x,heightAt(spec.x,spec.z)+.12,spec.z);scene.add(model);
+ });
+});
+// Real trees around the new homes; no placeholder trees are generated inside this neighborhood.
+var suburbTreeSpots=[
+ [1100,90],[1240,80],[1360,90],[1500,80],[1620,90],[1760,80],[1880,90],[2020,80],
+ [1100,350],[1240,350],[1360,350],[1500,350],[1620,350],[1760,350],[1880,350],[2020,350],
+ [1100,610],[1240,610],[1360,610],[1500,610],[1620,610],[1760,610],[1880,610],[2020,610],
+ [1100,870],[1240,870],[1360,870],[1500,870],[1620,870],[1760,870],[1880,870],[2020,870]
+];
+['tree-large.glb','tree-small.glb'].forEach(function(file,treeType){
+ loadWorldGLB('models/free-assets/kenney-suburban/'+file,function(gltf){
+  suburbTreeSpots.forEach(function(point,index){
+   if((index%2)!==treeType)return;
+   var model=normalizeWorldModel(gltf.scene.clone(true),0,0,0,treeType===0?8:5,true);if(!model)return;
+   prepareWorldMeshes(model,false);model.rotation.y=(index%4)*Math.PI/2;model.position.set(point[0],heightAt(point[0],point[1]),point[1]);scene.add(model);
+  });
+ });
+});
+
 var player={x:0,z:80,y:2.2,yaw:0,pitch:0,inside:false};camera.position.set(player.x,player.y,player.z);
 var move={x:0,y:0},joy=document.getElementById('joy'),knob=document.getElementById('knob'),joyActive=false,joyId=null;
 joy.addEventListener('pointerdown',function(e){joyActive=true;joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});joy.addEventListener('pointermove',function(e){if(joyActive)joyMove(e)});joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
@@ -150,7 +262,7 @@ function animate(now){requestAnimationFrame(animate);if(now-lastFrameTime<frameI
 camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;renderer.render(scene,camera);frame++;if(frame%30===0){statusEl.innerHTML=(player.inside?'INTERIOR':'OPEN WORLD · FREE ROAM')+'<br>'+Math.round(player.x)+'m / '+Math.round(player.z)+'m · '+buildings.length+' properties'}}
 animate();
 addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.0))});
-var progress=0,load=setInterval(function(){progress+=12;document.getElementById('loadBar').style.width=Math.min(100,progress)+'%';if(progress>=100){clearInterval(load);document.getElementById('loading').style.display='none';toast('World loaded · explore freely')}},90);
+var progress=0,load=setInterval(function(){progress=Math.min(92,progress+6);document.getElementById('loadBar').style.width=progress+'%';if(progress>=92&&pendingWorldAssets===0){clearInterval(load);document.getElementById('loadBar').style.width='100%';document.getElementById('loading').style.display='none';toast('World loaded · real assets ready')}},90);
 })();
 </script>
 </body></html>
