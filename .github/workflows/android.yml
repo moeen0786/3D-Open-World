@@ -62,7 +62,33 @@ jobs:
                   raise SystemExit(f"Required local asset missing: {path}")
           if "async function finishWorldStartup" not in html:
               raise SystemExit("Bounded async world startup handler missing")
-          print("Local Three.js r149 runtime and startup assets verified")
+          for token in ("function getTerrainHeight(", "function getRoadHeight(", "function getPlayerGroundHeight(",
+                        "trackWorldAsset('models/realistic-city-building.glb'"):
+              if token not in html:
+                  raise SystemExit(f"World runtime feature missing: {token}")
+          if "function heightAt(" in html or "water2" in html:
+              raise SystemExit("Legacy mismatched terrain/water implementation remains")
+          required = [
+              "app/src/main/assets/models/free-assets/kenney-roads/road-intersection.glb",
+              "app/src/main/assets/models/free-assets/kenney-suburban/tree-large.glb",
+              "app/src/main/assets/models/free-assets/kenney-suburban/tree-small.glb",
+          ]
+          required += [f"app/src/main/assets/models/free-assets/kenney-suburban/building-type-{letter}.glb"
+                      for letter in "abcdefghijkl"]
+          required += [f"app/src/main/assets/models/free-assets/vehicles/{name}" for name in (
+              "k-car-sedan.glb", "k-car-suv.glb", "k-car-hatchback-sports.glb", "k-car-taxi.glb",
+              "k-car-delivery.glb", "q-cars-sportscar.glb", "q-cars-normalcar1.glb", "q-cars-suv.glb")]
+          for folder, maps in (
+              ("Road001", ("Color", "NormalGL", "Roughness")),
+              ("PavingStones069", ("Color", "NormalGL", "Roughness")),
+              ("Ground069", ("Color", "NormalGL", "Roughness")),
+              ("Facade001", ("Color", "NormalGL", "Roughness")),
+          ):
+              required += [f"app/src/main/assets/textures/{folder}/{folder}_1K-JPG_{kind}.jpg" for kind in maps]
+          missing = [path for path in required if not Path(path).is_file()]
+          if missing:
+              raise SystemExit("Referenced world assets missing: " + ", ".join(missing))
+          print(f"Local Three.js r149, {len(required)} world assets, model replacement and terrain physics verified")
           PY
 
       - name: Set up Gradle
