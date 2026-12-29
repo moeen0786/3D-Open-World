@@ -73,8 +73,9 @@ var sun=new THREE.DirectionalLight(0xffe0bd,1.25);sun.position.set(-450,700,-250
 var sunBall=new THREE.Mesh(new THREE.SphereGeometry(24,16,12),new THREE.MeshBasicMaterial({color:0xfff0c8}));sunBall.position.set(-900,900,-1600);scene.add(sunBall);
 function seeded(n){var x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function noise(x,z){var a=Math.sin(x*.0018+Math.cos(z*.0012))*0.48+Math.cos(z*.0022-x*.0007)*0.28+Math.sin((x+z)*.006)*.12;return a}
-function isRoadAt(x,z){var roadX=Math.abs(x-Math.round(x/260)*260),roadZ=Math.abs(z-Math.round(z/260)*260);return roadX<=14||roadZ<=14}
-function getTerrainHeight(x,z){var edge=Math.max(Math.abs(x),Math.abs(z));var city=Math.max(0,1-Math.max(Math.abs(x),Math.abs(z))/950);var h=noise(x,z)*18+Math.sin(x*.0009+z*.00055)*13+Math.cos(z*.0011-x*.0004)*10;if(edge>1550)h+=Math.pow((edge-1550)/1050,1.55)*245;if(Math.abs(x)>2250)h+=Math.sin(z*.0021)*42+Math.cos(z*.0014)*22;return isRoadAt(x,z)?0:h*(1-city*.8)}
+function isRoadAt(x,z){var roadX=Math.abs(x-Math.round(x/260)*260),roadZ=Math.abs(z-Math.round(z/260)*260);return roadX<=24||roadZ<=24}
+function isCityPad(x,z){var edge=Math.max(Math.abs(x),Math.abs(z));var downtown=edge<=1050;var suburb=x>=1000&&x<=2150&&z>=-80&&z<=1050;return downtown||suburb}
+function getTerrainHeight(x,z){var edge=Math.max(Math.abs(x),Math.abs(z));var h=noise(x,z)*18+Math.sin(x*.0009+z*.00055)*13+Math.cos(z*.0011-x*.0004)*10;if(edge>1550)h+=Math.pow((edge-1550)/1050,1.55)*245;if(Math.abs(x)>2250)h+=Math.sin(z*.0021)*42+Math.cos(z*.0014)*22;if(isCityPad(x,z)||isRoadAt(x,z))return 0;var cityFade=Math.max(0,Math.min(1,(edge-1050)/350));return h*cityFade}
 function getRoadHeight(x,z){return getTerrainHeight(x,z)+.24}
 function getPlayerGroundHeight(x,z){return (isRoadAt(x,z)?getRoadHeight(x,z):getTerrainHeight(x,z))+2.1}
 var terrainGeo=new THREE.PlaneGeometry(6200,6200,240,240);terrainGeo.rotateX(-Math.PI/2);var pos=terrainGeo.attributes.position;var terrainColors=[];
@@ -92,8 +93,8 @@ function canvasTexture(base,seed,grit){var c=document.createElement('canvas');c.
 var asphaltTexture=canvasTexture('#292d30',12,12500);asphaltTexture.repeat.set(7,2);var concreteTexture=canvasTexture('#777a78',42,8500);concreteTexture.repeat.set(3,2);
 var roadMat=new THREE.MeshStandardMaterial({color:0x777777,map:asphaltTexture,roughness:.96,metalness:0}),sideMat=new THREE.MeshStandardMaterial({color:0x999994,map:concreteTexture,roughness:.94}),curbMat=mat(0xb3b0a5,.9),lineMat=mat(0xe2d6a7,.82),concrete=new THREE.MeshStandardMaterial({color:0x85847e,map:concreteTexture,roughness:.92}),glass=new THREE.MeshStandardMaterial({color:0x173746,metalness:.12,roughness:.24,emissive:0x07131a,emissiveIntensity:.16,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),roofMat=mat(0x343a3d,.92),trimMat=mat(0x343b40,.7);
 function box(w,h,d,m,x,y,z,parent){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(parent||scene).add(o);return o}
-function road(x,z,w,d){var roadBase=getTerrainHeight(x,z);box(w,.2,d,roadMat,x,roadBase+.12,z);if(w>d){for(var a=-w/2+12;a<w/2-5;a+=28)box(10,.035,.22,lineMat,x+a,roadBase+.235,z);box(w+5,.18,3.2,sideMat,x,roadBase+.10,z-d/2-2.6);box(w+5,.18,3.2,sideMat,x,roadBase+.10,z+d/2+2.6);box(w+5,.28,.32,curbMat,x,roadBase+.20,z-d/2-4.3);box(w+5,.28,.32,curbMat,x,roadBase+.20,z+d/2+4.3)}else{for(var q=-d/2+12;q<d/2-5;q+=28)box(.22,.035,10,lineMat,x,roadBase+.235,z+q);box(3.2,.18,d+5,sideMat,x-w/2-2.6,roadBase+.10,z);box(3.2,.18,d+5,sideMat,x+w/2+2.6,roadBase+.10,z);box(.32,.28,d+5,curbMat,x-w/2-4.3,roadBase+.20,z);box(.32,.28,d+5,curbMat,x+w/2+4.3,roadBase+.20,z)}}
-for(var q=-5;q<=5;q++){road(q*260,0,6200,18);road(0,q*260,18,6200)}
+function road(x,z,w,d){var roadBase=getTerrainHeight(x,z);box(w,.2,d,roadMat,x,roadBase+.12,z);if(w>d){for(var a=-w/2+14;a<w/2-8;a+=28)box(10,.035,.22,lineMat,x+a,roadBase+.235,z);box(w+8,.18,8,sideMat,x,roadBase+.10,z-d/2-4);box(w+8,.18,8,sideMat,x,roadBase+.10,z+d/2+4);box(w+8,.28,.4,curbMat,x,roadBase+.20,z-d/2-8.2);box(w+8,.28,.4,curbMat,x,roadBase+.20,z+d/2+8.2)}else{for(var q=-d/2+14;q<d/2-8;q+=28)box(.22,.035,10,lineMat,x,roadBase+.235,z+q);box(8,.18,d+8,sideMat,x-w/2-4,roadBase+.10,z);box(8,.18,d+8,sideMat,x+w/2+4,roadBase+.10,z);box(.4,.28,d+8,curbMat,x-w/2-8.2,roadBase+.20,z);box(.4,.28,d+8,curbMat,x+w/2+8.2,roadBase+.20,z)}}
+for(var q=-5;q<=5;q++){road(q*260,0,6200,36);road(0,q*260,36,6200)}
 var buildings=[],buildingMeshes=[],windowRecords=[],detailRecords=[];
 var facadeMats=[mat(0x77746d,.92),mat(0x555f63,.88),mat(0x9a8d78,.92),mat(0x414b52,.82),mat(0x76665b,.9),mat(0x858781,.9),mat(0x4d6266,.78)];
 function addBuilding(x,z,w,d,floors,type,name){
@@ -181,8 +182,9 @@ function prepareWorldMeshes(root,cast){
    sourceBuilding.position.sub(sourceCenter);
    var chosen=buildings.slice().sort(function(a,b){return Math.hypot(a.x,a.z-80)-Math.hypot(b.x,b.z-80)}).slice(0,24);
    chosen.forEach(function(b,index){
-    var target=new THREE.Group();target.position.set(b.x,getTerrainHeight(b.x,b.z)+(b.h*.48),b.z);
+    var target=new THREE.Group();
     var model=sourceBuilding.clone(true),fit=Math.min((b.w*.94)/sourceSize.x,(b.h*.94)/sourceSize.y,(b.d*.94)/sourceSize.z);
+    target.position.set(b.x,getTerrainHeight(b.x,b.z)+(sourceSize.y*fit*.5),b.z);
     model.scale.setScalar(fit);model.rotation.y=(index%4)*Math.PI/2;
     model.traverse(function(node){if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=true;if(node.material){var mats=Array.isArray(node.material)?node.material:[node.material];mats.forEach(function(m){if(m.map){m.map.colorSpace=THREE.SRGBColorSpace||m.map.colorSpace}m.needsUpdate=true})}}});
     target.add(model);scene.add(target);b.group.visible=false;importedBuildingCount++;
