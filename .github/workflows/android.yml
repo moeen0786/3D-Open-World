@@ -41,6 +41,30 @@ jobs:
           PY
           node --check /tmp/openworld-inline.js
 
+      - name: Validate bundled Three.js runtime and referenced assets
+        run: |
+          node --check app/src/main/assets/vendor/three.min.js
+          node --check app/src/main/assets/vendor/GLTFLoader.js
+          node --check app/src/main/assets/vendor/RGBELoader.js
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("app/src/main/assets/index.html").read_text(encoding="utf-8")
+          if "cdn.jsdelivr.net/npm/three@" in html:
+              raise SystemExit("Remote Three.js dependency is not allowed")
+          for path in (
+              "app/src/main/assets/vendor/three.min.js",
+              "app/src/main/assets/vendor/GLTFLoader.js",
+              "app/src/main/assets/vendor/RGBELoader.js",
+              "app/src/main/assets/models/realistic-city-building.glb",
+              "app/src/main/assets/environment/hdris/urban_street_01_2k.hdr",
+          ):
+              if not Path(path).is_file():
+                  raise SystemExit(f"Required local asset missing: {path}")
+          if "async function finishWorldStartup" not in html:
+              raise SystemExit("Bounded async world startup handler missing")
+          print("Local Three.js r149 runtime and startup assets verified")
+          PY
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:

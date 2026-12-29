@@ -19,7 +19,7 @@
 #interiorView{height:190px;border-radius:12px;background:linear-gradient(#263c4b 0 58%,#6b6255 58% 100%);position:relative;overflow:hidden}
 #interiorView:before{content:"";position:absolute;left:12%;right:12%;top:16%;height:48%;border:10px solid #1b2831;background:linear-gradient(90deg,#304a58 0 32%,#182a34 32% 34%,#304a58 34% 66%,#182a34 66% 68%,#304a58 68%)}
 #toast{position:absolute;left:50%;top:20%;transform:translateX(-50%);padding:9px 14px;border-radius:99px;background:#061522df;border:1px solid #8deaff88;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
-#toast.show{opacity:1}#loading{position:fixed;inset:0;z-index:5;background:#102b36;display:grid;place-items:center;text-align:center}
+#toast.show{opacity:1}#assetError{display:none;position:fixed;z-index:8;left:50%;top:62px;transform:translateX(-50%);max-width:88vw;padding:7px 11px;border:1px solid #ffb36b88;border-radius:9px;background:#24170fee;color:#ffe0c2;font-size:11px;line-height:1.35;pointer-events:none}#loading{position:fixed;inset:0;z-index:5;background:#102b36;display:grid;place-items:center;text-align:center}
 #loadText{font-size:13px;color:#c9e9f4;letter-spacing:1px}.bar{width:220px;height:5px;background:#ffffff22;border-radius:9px;overflow:hidden;margin:14px auto}.bar i{display:block;width:0;height:100%;background:#7deaff}
 @media(max-width:600px){.joy{width:112px;height:112px}.knob{left:34px;top:34px}.actions{max-width:62%}.action{padding:10px 11px}.top{top:8px;left:8px;right:8px}}
 </style>
@@ -34,21 +34,37 @@
  <div id="mapPanel" class="glass"><div class="panelHead"><strong>WORLD OVERVIEW</strong><button class="pill close">CLOSE</button></div><canvas id="mapCanvas" width="600" height="420"></canvas><p style="font-size:12px;color:#c4d6df">A continuous open world: downtown, residential districts, coastline, forest, hills and countryside.</p></div>
  <div id="interiorPanel" class="glass"><div class="panelHead"><strong id="buildingTitle">BUILDING</strong><button class="pill" id="exitBuilding">EXIT</button></div><div id="interiorView"></div><p id="buildingInfo" style="font-size:12px;line-height:1.6;color:#d5e6ee"></p><div style="display:flex;gap:8px;margin-top:12px"><button class="action primary" id="businessBtn">BUSINESS SPACE</button><button class="action" id="propertyBtn">PROPERTY INFO</button></div></div>
  <div id="helpPanel" class="glass"><div class="panelHead"><strong>HOW TO EXPLORE</strong><button class="pill close">CLOSE</button></div><p style="font-size:13px;line-height:1.7;color:#d7e8f0">Move with the left joystick. Drag the right side of the screen to look around. Walk close to a building and tap ENTER / EXIT to explore its interior. The world is free-roam; there are no missions in this build.</p></div>
- <div id="toast"></div>
+ <div id="toast"></div><div id="assetError" role="status" aria-live="polite"></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/examples/js/loaders/RGBELoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+window.__worldVendorFailed=function(name){
+ console.error('Local 3D dependency failed: '+name);
+ var banner=document.getElementById('assetError');
+ if(banner){banner.textContent='3D dependency unavailable: '+name;banner.style.display='block';}
+ if(name.indexOf('three.min.js')!==-1){
+  var label=document.getElementById('loadText');if(label)label.textContent='3D engine unavailable; check bundled assets';
+  setTimeout(function(){var overlay=document.getElementById('loading');if(overlay)overlay.style.display='none';},1800);
+ }
+};
+</script>
+<script src="vendor/three.min.js" onerror="window.__worldVendorFailed('vendor/three.min.js')"></script>
+<script src="vendor/GLTFLoader.js" onerror="window.__worldVendorFailed('vendor/GLTFLoader.js')"></script>
+<script src="vendor/RGBELoader.js" onerror="window.__worldVendorFailed('vendor/RGBELoader.js')"></script>
 <script>
 (function(){
 'use strict';
-var world=document.getElementById('world'),toastEl=document.getElementById('toast'),statusEl=document.getElementById('status');
+var world=document.getElementById('world'),toastEl=document.getElementById('toast'),statusEl=document.getElementById('status'),assetErrorEl=document.getElementById('assetError');
+function reportAssetFailure(filename,error){
+ var detail=error&&error.message?error.message:String(error||'unknown error');
+ console.warn('World asset failed: '+filename,detail);
+ if(assetErrorEl){assetErrorEl.textContent='Asset unavailable: '+filename;assetErrorEl.style.display='block';clearTimeout(assetErrorEl._timer);assetErrorEl._timer=setTimeout(function(){assetErrorEl.style.display='none'},6500);}
+}
 function toast(s){toastEl.textContent=s;toastEl.classList.add('show');clearTimeout(toastEl._t);toastEl._t=setTimeout(function(){toastEl.classList.remove('show')},1700)}
 function panel(id,show){document.getElementById(id).style.display=show?'block':'none'}
 document.querySelectorAll('.close').forEach(function(b){b.onclick=function(){panel('mapPanel',false);panel('helpPanel',false)}});
 document.getElementById('mapBtn').onclick=function(){drawMap();panel('mapPanel',true)};
 document.getElementById('helpBtn').onclick=function(){panel('helpPanel',true)};
-if(!window.THREE){document.getElementById('loadText').textContent='3D engine could not load. Internet connection is required on first launch.';return}
+if(!window.THREE){document.getElementById('loadText').textContent='3D engine could not load from local assets.';reportAssetFailure('vendor/three.min.js',new Error('Three.js r149 unavailable'));setTimeout(function(){document.getElementById('loading').style.display='none'},1800);return}
 var THREE=window.THREE,scene=new THREE.Scene();scene.background=new THREE.Color(0x7897a5);scene.fog=new THREE.FogExp2(0x7897a5,0.000045);
 var camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,5000);camera.position.set(0,3,35);
 var renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.0));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;world.appendChild(renderer.domElement);
@@ -124,8 +140,8 @@ if(THREE.GLTFLoader){
    });
    toast('Real textured GLB buildings loaded: '+importedBuildingCount);
   }else{toast('Building asset has invalid dimensions; procedural city retained')}
- },undefined,function(error){console.error('GLB load failed',error);toast('Building model could not load; procedural city retained')});
-}else{toast('GLTFLoader unavailable; procedural city retained')}
+ },undefined,function(error){reportAssetFailure('models/realistic-city-building.glb',error);toast('Building model unavailable; procedural city retained')});
+}else{reportAssetFailure('models/realistic-city-building.glb',new Error('GLTFLoader unavailable'));toast('GLTFLoader unavailable; procedural city retained')}
 var treeMat=mat(0x315c38),leafMat=mat(0x477b43),trunkMat=mat(0x57402a);var treePositions=[];
 for(var t=0;t<1050;t++){var tx=(seeded(t+200)*2-1)*2850,tz=(seeded(t+900)*2-1)*2850;if((Math.abs(tx)<980&&Math.abs(tz)<980)||(tx>1020&&tx<2100&&tz>40&&tz<820))continue;if(Math.abs(tx)>1850||Math.abs(tz)>1850||seeded(t+88)>.56)treePositions.push({x:tx,z:tz,s:.65+seeded(t+55)*1.1})}
 if(treePositions.length){var trunkBatch=new THREE.InstancedMesh(new THREE.BoxGeometry(.9,5,.9),trunkMat,treePositions.length),leafBatch=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(3.3,1),leafMat,treePositions.length),treeDummy=new THREE.Object3D();treePositions.forEach(function(p,i){var y=heightAt(p.x,p.z);treeDummy.position.set(p.x,y+2.5*p.s,p.z);treeDummy.scale.setScalar(p.s);treeDummy.updateMatrix();trunkBatch.setMatrixAt(i,treeDummy.matrix);treeDummy.position.set(p.x,y+6*p.s,p.z);treeDummy.scale.setScalar(p.s);treeDummy.updateMatrix();leafBatch.setMatrixAt(i,treeDummy.matrix)});trunkBatch.instanceMatrix.needsUpdate=true;leafBatch.instanceMatrix.needsUpdate=true;scene.add(trunkBatch,leafBatch)}
@@ -133,20 +149,35 @@ var rockMat=mat(0x77766d),rockPositions=[];for(var r=0;r<85;r++){var rx=(seeded(
 if(rockPositions.length){var rockBatch=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,1),rockMat,rockPositions.length),rockDummy=new THREE.Object3D();rockPositions.forEach(function(p,i){rockDummy.position.set(p.x,heightAt(p.x,p.z)+8,p.z);rockDummy.rotation.set(p.rx,p.ry,p.rzr);rockDummy.scale.setScalar(p.s);rockDummy.updateMatrix();rockBatch.setMatrixAt(i,rockDummy.matrix)});rockBatch.instanceMatrix.needsUpdate=true;scene.add(rockBatch)}
 
 // Load selected real CC0 assets only; keep the rest of the library available for later world expansion.
-var worldAssetLoader=new THREE.GLTFLoader(),worldTextureLoader=new THREE.TextureLoader(),pendingWorldAssets=0;
-function loadWorldGLB(url,onReady){
+var worldAssetLoader=THREE.GLTFLoader?new THREE.GLTFLoader():null,worldTextureLoader=new THREE.TextureLoader(),pendingWorldAssets=0,worldAssetTasks=[];
+function trackWorldAsset(url,start,onReady){
  pendingWorldAssets++;
- worldAssetLoader.load(url,function(gltf){try{onReady(gltf)}catch(error){console.error('Asset setup failed:',url,error)}finally{pendingWorldAssets=Math.max(0,pendingWorldAssets-1)}},undefined,function(error){console.warn('Optional model unavailable:',url,error);pendingWorldAssets=Math.max(0,pendingWorldAssets-1)});
+ var task=new Promise(function(resolve){
+  var settled=false,timer=setTimeout(function(){finish(false,new Error('Timed out after 12000ms'))},12000);
+  function finish(ok,value){
+   if(settled)return;settled=true;clearTimeout(timer);
+   try{if(ok){if(onReady)onReady(value)}else{reportAssetFailure(url,value)}}catch(error){reportAssetFailure(url,error);ok=false}
+   finally{pendingWorldAssets=Math.max(0,pendingWorldAssets-1);resolve({url:url,ok:ok})}
+  }
+  try{start(function(value){finish(true,value)},function(error){finish(false,error||new Error('Load failed'))})}
+  catch(error){finish(false,error)}
+ });
+ worldAssetTasks.push(task);return task;
+}
+function loadWorldGLB(url,onReady){
+ if(!worldAssetLoader){reportAssetFailure(url,new Error('GLTFLoader unavailable; procedural geometry retained'));return Promise.resolve({url:url,ok:false})}
+ return trackWorldAsset(url,function(success,failure){worldAssetLoader.load(url,success,undefined,failure)},onReady);
 }
 function loadWorldTexture(url,repeatX,repeatY,isColor,onReady){
- pendingWorldAssets++;
- worldTextureLoader.load(url,function(texture){
-  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(repeatX,repeatY);
-  texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-  texture.encoding=isColor?THREE.sRGBEncoding:THREE.LinearEncoding;
-  texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;
-  try{onReady(texture)}finally{pendingWorldAssets=Math.max(0,pendingWorldAssets-1)}
- },undefined,function(error){console.warn('Optional texture unavailable:',url,error);pendingWorldAssets=Math.max(0,pendingWorldAssets-1)});
+ return trackWorldAsset(url,function(success,failure){
+  worldTextureLoader.load(url,function(texture){
+   texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(repeatX,repeatY);
+   texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+   texture.encoding=isColor?THREE.sRGBEncoding:THREE.LinearEncoding;
+   texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;
+   success(texture);
+  },undefined,failure);
+ },onReady);
 }
 function normalizeWorldModel(source,targetW,targetH,targetD,uniformScale,scaleByHeight){
  source.updateMatrixWorld(true);
@@ -176,13 +207,13 @@ loadWorldTexture('textures/Facade001/Facade001_1K-JPG_NormalGL.jpg',2,1,false,fu
 loadWorldTexture('textures/Facade001/Facade001_1K-JPG_Roughness.jpg',2,1,false,function(t){facadeMats.forEach(function(m){m.roughnessMap=t;m.needsUpdate=true})});
 // One 2K urban HDRI supplies image-based reflections; the other large HDR files stay unloaded.
 if(THREE.RGBELoader){
- pendingWorldAssets++;
- new THREE.RGBELoader().setDataType(THREE.UnsignedByteType).load('environment/hdris/urban_street_01_2k.hdr',function(hdr){
+ trackWorldAsset('environment/hdris/urban_street_01_2k.hdr',function(success,failure){
+  new THREE.RGBELoader().setDataType(THREE.UnsignedByteType).load('environment/hdris/urban_street_01_2k.hdr',success,undefined,failure);
+ },function(hdr){
   try{var pmrem=new THREE.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();scene.environment=pmrem.fromEquirectangular(hdr).texture;hdr.dispose();pmrem.dispose()}
-  catch(error){console.warn('HDR environment setup failed',error)}
-  finally{pendingWorldAssets=Math.max(0,pendingWorldAssets-1)}
- },undefined,function(error){console.warn('HDR environment unavailable',error);pendingWorldAssets=Math.max(0,pendingWorldAssets-1)});
-}
+  catch(error){reportAssetFailure('environment/hdris/urban_street_01_2k.hdr',error)}
+ });
+}else{reportAssetFailure('vendor/RGBELoader.js',new Error('RGBELoader unavailable; default lighting retained'))}
 // A real Kenney suburban neighborhood is placed in a clear district beyond downtown.
 var suburbSlots=[];
 for(var sr=0;sr<3;sr++)for(var sc=0;sc<4;sc++)suburbSlots.push({x:1170+sc*260,z:130+sr*260});
@@ -262,7 +293,21 @@ function animate(now){requestAnimationFrame(animate);if(now-lastFrameTime<frameI
 camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;renderer.render(scene,camera);frame++;if(frame%30===0){statusEl.innerHTML=(player.inside?'INTERIOR':'OPEN WORLD · FREE ROAM')+'<br>'+Math.round(player.x)+'m / '+Math.round(player.z)+'m · '+buildings.length+' properties'}}
 animate();
 addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.0))});
-var progress=0,load=setInterval(function(){progress=Math.min(92,progress+6);document.getElementById('loadBar').style.width=progress+'%';if(progress>=92&&pendingWorldAssets===0){clearInterval(load);document.getElementById('loadBar').style.width='100%';document.getElementById('loading').style.display='none';toast('World loaded · real assets ready')}},90);
+async function finishWorldStartup(){
+ var timedOut=false,deadline;
+ try{
+  var timeout=new Promise(function(resolve){deadline=setTimeout(function(){timedOut=true;resolve('timeout')},18000)});
+  var result=await Promise.race([Promise.allSettled(worldAssetTasks),timeout]);
+  if(result==='timeout')reportAssetFailure('world initialization',new Error('Startup timed out; remaining optional assets skipped'));
+ }catch(error){reportAssetFailure('world initialization',error)}
+ finally{
+  clearTimeout(deadline);
+  var bar=document.getElementById('loadBar');if(bar)bar.style.width='100%';
+  var overlay=document.getElementById('loading');if(overlay)overlay.style.display='none';
+  toast(timedOut?'World ready · some optional assets skipped':'World loaded · free roam ready');
+ }
+}
+finishWorldStartup();
 })();
 </script>
 </body></html>
