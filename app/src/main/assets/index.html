@@ -166,33 +166,29 @@ body{background:radial-gradient(circle at 50% 0%,#182b49,#060911 72%);color:var(
 </section>
 <div id="toast" class="toast"></div>
 <script>
-let cash=250000,owned=1,currentTab='vehicles';
-const data={
-  vehicles:[{n:'Hyper-V Concept',p:340000,m:'Showroom Ready',mode:'buy'},{n:'Cruiser GT',p:96000,m:'Used • 92%',mode:'sell'},{n:'Viper Roadster',p:120000,m:'In Stock',mode:'buy'}],
-  properties:[{n:'Downtown Showroom',p:420000,m:'6 Car Slots',mode:'buy'},{n:'Marina Lot',p:260000,m:'High Footfall',mode:'buy'},{n:'Service Garage',p:150000,m:'Tuning Bay',mode:'buy'}],
-  clothing:[{n:'Executive Suit',p:2400,m:'Dealer Rep +5%',mode:'buy'},{n:'Track Jacket',p:1200,m:'Test Drive Gear',mode:'buy'},{n:'Gold Watch',p:8500,m:'Luxury Tier',mode:'buy'}]
-};
-const fmt=n=>'$'+n.toLocaleString('en-US');
-function notify(msg){const t=toast;t.textContent=msg;t.classList.add('show');clearTimeout(t._id);t._id=setTimeout(()=>t.classList.remove('show'),1700)}
-function sync(){cashMenu.textContent=cashHud.textContent=cashTab.textContent=fmt(cash);cashShow.textContent='CASH: '+fmt(cash);netWorth.textContent=fmt(cash+1170000+(owned-1)*185000);ownedCount.textContent=owned}
-function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
-function paint(hex){carBody.setAttribute('fill',hex);notify('Car color updated')}
-function claimReward(){cash+=15000;sync();notify('Claimed +$15,000')}
-function buyCar(p,n){if(cash<p)return notify('Not enough cash');cash-=p;owned++;sync();notify(n+' purchased')}
-function sellCar(p,n){cash+=p;if(owned>0)owned--;sync();notify(n+' listed & sold')}
-function collectRev(){cash+=18400;sync();notify('Collected +$18,400')}
-function tab(k,el){
-  currentTab=k;
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-  el.classList.add('active');
-  const box=tabCards;
-  if(k==='bank'){box.innerHTML=`<div class="glass item" style="grid-column:span 3"><div><strong>Bank Transfer</strong><p style="font-size:12px;color:var(--mut);margin-top:4px">Instant liquidity for showroom inventory.</p></div><div class="row"><button class="btn btn-cyan" onclick="cash+=50000;sync();notify('+$50,000 Loan')">TAKE $50K LOAN</button><button class="btn" onclick="cash=Math.max(0,cash-50000);sync();notify('Paid $50,000')">REPAY $50K</button></div></div>`;return}
-  box.innerHTML=data[k].map(x=>`<div class="glass item"><div class="thumb"><span style="font-size:11px;color:var(--cyan);font-weight:700">${x.n}</span></div><div><div style="font-size:13px;font-weight:700">${x.n}</div><div style="font-size:11px;color:var(--mut)">${x.m}</div></div><div class="between"><span class="gold" style="font-weight:800">${fmt(x.p)}</span><button class="btn ${x.mode==='buy'?'btn-cyan':'btn-gold'}" style="padding:6px 10px" onclick="${x.mode==='buy'?`buyCar(${x.p},'${x.n}')`:`sellCar(${x.p},'${x.n}')`}">${x.mode.toUpperCase()}</button></div></div>`).join('');
+(()=>{'use strict';
+const byId=id=>document.getElementById(id),setText=(id,v)=>{const n=byId(id);if(n)n.textContent=v;};
+let cash=250000,owned=1;
+const data={vehicles:[{n:'Hyper-V Concept',p:340000,m:'Showroom Ready',mode:'buy'},{n:'Cruiser GT',p:96000,m:'Used • 92%',mode:'sell'},{n:'Viper Roadster',p:120000,m:'In Stock',mode:'buy'}],properties:[{n:'Downtown Showroom',p:420000,m:'6 Car Slots',mode:'buy'},{n:'Marina Lot',p:260000,m:'High Footfall',mode:'buy'},{n:'Service Garage',p:150000,m:'Tuning Bay',mode:'buy'}],clothing:[{n:'Executive Suit',p:2400,m:'Dealer Rep +5%',mode:'buy'},{n:'Track Jacket',p:1200,m:'Test Drive Gear',mode:'buy'},{n:'Gold Watch',p:8500,m:'Luxury Tier',mode:'buy'}]};
+const fmt=n=>'$'+Number(n).toLocaleString('en-US');
+function notify(msg){const t=byId('toast');if(!t)return;t.textContent=msg;t.classList.add('show');if(t._timer)clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),1700);}
+function sync(){const m=fmt(cash);['cashMenu','cashHud','cashTab'].forEach(id=>setText(id,m));setText('cashShow','CASH: '+m);setText('netWorth',fmt(cash+1170000+(owned-1)*185000));setText('ownedCount',owned);}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));const target=byId(id);if(target&&target.classList.contains('screen'))target.classList.add('active');else notify('Screen unavailable');}
+function paint(hex){const n=byId('carBody');if(n)n.setAttribute('fill',hex);notify('Car color updated');}
+function claimReward(){cash+=15000;sync();notify('Claimed +$15,000');}
+function buyCar(p,n){if(cash<p)return notify('Not enough cash');cash-=p;owned++;sync();notify(n+' purchased');}
+function sellCar(p,n){cash+=p;if(owned>0)owned--;sync();notify(n+' listed & sold');}
+function collectRev(){cash+=18400;sync();notify('Collected +$18,400');}
+function tab(key,button){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');const box=byId('tabCards');if(!box)return;
+if(key==='bank'){box.innerHTML='<div class="glass item" style="grid-column:span 3"><div><strong>Bank Transfer</strong><p style="font-size:12px;color:var(--mut);margin-top:4px">Instant liquidity for showroom inventory.</p></div><div class="row"><button class="btn btn-cyan" id="takeLoan">TAKE $50K LOAN</button><button class="btn" id="repayLoan">REPAY $50K</button></div></div>';const a=byId('takeLoan'),b=byId('repayLoan');if(a)a.addEventListener('click',()=>{cash+=50000;sync();notify('+$50,000 Loan');});if(b)b.addEventListener('click',()=>{cash=Math.max(0,cash-50000);sync();notify('Paid $50,000');});return;}
+const items=data[key];if(!items){box.replaceChildren();return;}
+box.innerHTML=items.map((x,i)=>'<div class="glass item"><div class="thumb"><span style="font-size:11px;color:var(--cyan);font-weight:700">'+x.n+'</span></div><div><div style="font-size:13px;font-weight:700">'+x.n+'</div><div style="font-size:11px;color:var(--mut)">'+x.m+'</div></div><div class="between"><span class="gold" style="font-weight:800">'+fmt(x.p)+'</span><button class="btn '+(x.mode==='buy'?'btn-cyan':'btn-gold')+'" style="padding:6px 10px" data-index="'+i+'">'+x.mode.toUpperCase()+'</button></div></div>').join('');
+box.querySelectorAll('[data-index]').forEach(b=>b.addEventListener('click',()=>{const x=items[Number(b.getAttribute('data-index'))];if(!x)return;if(x.mode==='buy')buyCar(x.p,x.n);else sellCar(x.p,x.n);}));
 }
-const joy=document.getElementById('joy'),knob=document.getElementById('knob');
-joy.addEventListener('touchmove',e=>{const r=joy.getBoundingClientRect(),t=e.touches[0];let dx=t.clientX-(r.left+r.width/2),dy=t.clientY-(r.top+r.height/2);const d=Math.hypot(dx,dy),max=34;if(d>max){dx=dx/d*max;dy=dy/d*max}knob.style.transform=`translate(${dx}px,${dy}px)`},{passive:true});
-joy.addEventListener('touchend',()=>{knob.style.transform='translate(0,0)'});
-tab('vehicles',document.querySelector('.tab-btn'));sync();
+Object.assign(window,{go,notify,paint,claimReward,buyCar,sellCar,collectRev,tab});
+const joy=byId('joy'),knob=byId('knob');if(joy&&knob){joy.addEventListener('touchmove',e=>{if(!e.touches||!e.touches.length)return;const r=joy.getBoundingClientRect(),t=e.touches[0];let x=t.clientX-(r.left+r.width/2),y=t.clientY-(r.top+r.height/2);const d=Math.hypot(x,y),max=34;if(d>max){x=x/d*max;y=y/d*max;}knob.style.transform='translate('+x+'px,'+y+'px)';},{passive:true});const reset=()=>{knob.style.transform='translate(0,0)';};joy.addEventListener('touchend',reset);joy.addEventListener('touchcancel',reset);}
+const first=document.querySelector('.tab-btn');if(first)tab('vehicles',first);sync();
+})();
 </script>
 </body>
 </html>
